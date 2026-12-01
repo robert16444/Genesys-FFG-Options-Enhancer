@@ -587,7 +587,7 @@
       "upgradeAbility": "Upgrade Ability next check",
       "upgradeDifficulty": "Upgrade Difficulty next check",
       "actionToManeuver": "Convert Action to maneuver",
-      "clearAllEffects": "Remove all effects"
+      "clearAllEffects": "Clear Pilot effects"
     },
     "effects": {
       "boostNext": "Boost — Next Check",
@@ -637,12 +637,12 @@
       "gmRequestSent": "Request sent to the GM.",
       "endTurnRequested": "End-turn request sent to the GM.",
       "actionConverted": "Unused Action converted into one additional maneuver for this turn.",
-      "effectsCleared": "Removed {count} effects from {name}.",
-      "noEffectsToClear": "There are no effects to remove from {name}."
+      "effectsCleared": "Removed {count} Pilot-supported effects from {name}. All other effects were preserved.",
+      "noEffectsToClear": "There are no Pilot-supported effects to remove from {name}."
     },
     "openFromToken": "Open Character Pilot",
-    "clearEffectsTitle": "Remove all effects?",
-    "clearEffectsConfirm": "Remove all Active Effects from {name}? Effects to remove: {count}. This cannot be undone.",
+    "clearEffectsTitle": "Remove Pilot effects?",
+    "clearEffectsConfirm": "Remove {count} Pilot-supported effects from {name}? Talent, item, Obligation, and other module effects will be preserved. This cannot be undone.",
     "cancel": "Cancel"
   },
   "weaponAutomation": {
@@ -921,5 +921,274 @@
   },
   "GFOE.OfferSent": "Transfer offer sent.",
   "GFOE.ErrNoGM": "A GM must be connected to complete a money transfer.",
-  "GFOE.ErrNoRecipientUser": "No active owner is available to accept this transfer."
+  "GFOE.ErrNoRecipientUser": "No active owner is available to accept this transfer.",
+  "obligations": {
+    "title": "Session Obligations",
+    "intro": "Manage the party’s Obligation, roll d100 and apply reversible Strain Threshold penalties for this session.",
+    "settingName": "Enable Session Obligation Manager",
+    "settingHint": "GM tool in Token Controls for session Obligation checks and temporary Strain Threshold reductions.",
+    "party": "Party and session effects",
+    "partyHelp": "Select the characters participating in this session. Only checked characters receive penalties and have Obligations imported.",
+    "selectPlayers": "Select player characters",
+    "noPlayers": "No character actors available. Create characters first.",
+    "threshold": "Strain threshold",
+    "customForActor": "Custom reduction for this character (0 to clear)",
+    "list": "Obligations table",
+    "import": "Sync from sheets",
+    "add": "Add Obligation",
+    "importHelp": "Imports items of type Obligation from the checked character sheets. Synchronizes previously imported items; manually added entries stay untouched.",
+    "imported": "Synchronized {count} Obligation entries from character sheets.",
+    "noObligations": "No Obligations added yet. Add one or import from the selected characters.",
+    "range": "d100 range",
+    "owner": "Character",
+    "name": "Obligation / description",
+    "magnitude": "Points",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "unassigned": "Unassigned (no penalties)",
+    "newEntry": "New Obligation",
+    "totalValue": "Total {total} / 100",
+    "over100": "Total {total} (>100)",
+    "over100Help": "Total Obligation exceeds 100. Only ranges covering 1-100 can be rolled; later entries beyond 100 cannot trigger. Reorder the table if needed.",
+    "rangeHelp": "Entries are rolled in table order. A result above the total gives no effect. An unassigned Obligation also gives no Strain penalty.",
+    "rollSection": "Obligation check",
+    "rollButton": "Roll d100 and apply",
+    "notRolled": "No Obligation check made yet.",
+    "noHit": "No Obligation triggered",
+    "noHitEffect": "No character has a reduced Strain Threshold. Previous session penalties were cleared.",
+    "unassignedEffect": "This Obligation has no participating character assigned. No penalties applied.",
+    "doubles": "Doubles! The penalties are doubled (4 / 2).",
+    "regularRoll": "Normal result",
+    "effectsApplied": "{owner}: -{special} Strain Threshold; the rest of the party: -{others}.",
+    "rollHelp": "Normal: triggered character -2, everyone else -1. Doubles 11, 22, …, 99 (and 00 = 100): -4 / -2. A non-triggering roll clears earlier effects.",
+    "override": "GM override — session reductions",
+    "overrideHelp": "Apply standard custom reductions to the checked party, or set individual values in the rightmost boxes on the character rows above.",
+    "priorityActor": "Affected character",
+    "noPriority": "Nobody specifically",
+    "ownerReduction": "Affected reduction",
+    "partyReduction": "Others reduction",
+    "applyOverride": "Apply group override",
+    "applyCustom": "Apply individual values",
+    "clearAll": "Clear all penalties",
+    "manualEffect": "GM override",
+    "manualEachEffect": "Individual GM override",
+    "manualPartyEffect": "All participating characters: -{value} Strain Threshold.",
+    "manualApplied": "GM session reductions applied.",
+    "cleared": "All Obligation session effects were removed.",
+    "chatTitle": "Session Obligation Check",
+    "chatFailed": "The roll was applied, but could not be posted to chat.",
+    "gmOnly": "Only a GM can use the Obligation Manager.",
+    "missingStrain": "Character {name} does not have a valid Strain Threshold.",
+    "applyFailures": "Could not update temporary Obligation effects for: {names}. Check actor permissions and effects.",
+    "error": "Could not complete the Obligation action."
+  },
+  "ranges": {
+    "pilotTitle": "Range Bands & Movement Tracker",
+    "pilotDescription": "Rings stay anchored at the start of movement even after the token moves. A trail shows where the character has already travelled. This is narrative guidance, not hard movement enforcement.",
+    "noToken": "No token on this scene",
+    "chooseToken": "Select a character token on the map.",
+    "show": "Show bands",
+    "hide": "Hide bands",
+    "startNew": "New start position",
+    "oneManeuver": "1 maneuver (Short)",
+    "twoManeuvers": "2 maneuvers (Medium)",
+    "maneuversCount": "{count} maneuver(s)",
+    "badgeInfo": "From start: {moved} cells / range {limit} cells · trail: {travel} cells",
+    "unitsHint": "Distances are expressed in grid-cell sizes, and are intentionally approximate. Configure them for each map scale in world settings. Movement is not blocked and walls are not accounted for.",
+    "bands": {
+      "engaged": "Engaged",
+      "short": "Short",
+      "medium": "Medium",
+      "long": "Long",
+      "extreme": "Extreme",
+      "beyond": "Beyond Extreme"
+    },
+    "settings": {
+      "rangeEnabled": {
+        "name": "Enable Range Bands overlay (disabled by default)",
+        "hint": "Draws narrative range bands around the controlled token and remembers its movement origin."
+      },
+      "rangeShowFar": {
+        "name": "Show Long and Extreme",
+        "hint": "By default only Engaged, Short and Medium are drawn on the canvas."
+      },
+      "rangeAutoNewRound": {
+        "name": "Reset movement origin each combat round",
+        "hint": "A token starts a new movement trail after a new combat round or when combat ends."
+      },
+      "rangeShowBadge": {
+        "name": "Show compact map movement panel",
+        "hint": "Show the token, range, distance and controls even when Character Pilot is closed."
+      },
+      "rangeFillOpacity": {
+        "name": "Band fill opacity",
+        "hint": "0 draws outlines only; higher values fill the movement bands."
+      },
+      "rangeShowOverlay": {
+        "name": "My range overlay on the map",
+        "hint": "Client-only toggle. The GM must enable the feature for the world."
+      },
+      "rangeBudget": {
+        "name": "My movement preview: 1 or 2 maneuvers",
+        "hint": "Changes the highlighted map area only; does not spend or grant maneuvers in Character Pilot."
+      },
+      "rangeBandEngaged": {
+        "name": "Engaged radius (grid cells)",
+        "hint": "Narrative circle radius measured in Foundry grid cell sizes. Keep band radii in increasing order."
+      },
+      "rangeBandShort": {
+        "name": "Short radius (grid cells)",
+        "hint": "Narrative circle radius measured in Foundry grid cell sizes. Keep band radii in increasing order."
+      },
+      "rangeBandMedium": {
+        "name": "Medium radius (grid cells)",
+        "hint": "Narrative circle radius measured in Foundry grid cell sizes. Keep band radii in increasing order."
+      },
+      "rangeBandLong": {
+        "name": "Long radius (grid cells)",
+        "hint": "Narrative circle radius measured in Foundry grid cell sizes. Keep band radii in increasing order."
+      },
+      "rangeBandExtreme": {
+        "name": "Extreme radius (grid cells)",
+        "hint": "Narrative circle radius measured in Foundry grid cell sizes. Keep band radii in increasing order."
+      },
+      "rangeSmartEnabled": {
+        "name": "Smart target ranges & attacks (disabled by default)",
+        "hint": "Compare your token with Foundry-targeted tokens; show attack difficulty, weapon range and native roll."
+      },
+      "rangeSmartTargetLine": {
+        "name": "Show line to targeted token",
+        "hint": "Show a visual link to the selected target when smart ranges are enabled."
+      },
+      "rangeAdvancedConfig": {
+        "name": "Range Bands — appearance & behavior",
+        "label": "Configure Range Bands",
+        "hint": "One window for range presets, radii and visual preferences."
+      }
+    },
+    "smart": {
+      "targetHint": "Target a token (T) to check its range and difficulty.",
+      "distance": "Approx. {cells} grid cells",
+      "difficulty": "Attack difficulty",
+      "dice": "purple dice",
+      "maneuvers": "Approximate movement: {count} maneuvers",
+      "weapon": "Weapon",
+      "roll": "Roll attack check",
+      "outOfRange": "Outside this weapon’s range.",
+      "beyond": "Beyond Extreme range.",
+      "melee": "Melee requires Engaged range.",
+      "engagedSpecial": "Ranged attacks at Engaged may have extra weapon-dependent penalties. GM decides.",
+      "unknown": "Weapon range missing; GM decides.",
+      "chooseWeapon": "Choose a weapon first.",
+      "missingSkill": "Weapon skill {skill} was not found on this character."
+    }
+  },
+  "recovery": {
+    "title": "Recovery & Healing Manager",
+    "open": "Open recovery manager",
+    "intro": "Genesys rest, encounter recovery and Medicine. All healing modifies suffered wounds/strain, never thresholds.",
+    "gmOnly": "Only the GM can do this.",
+    "primaryGm": "The primary active GM must start and finalize rest voting.",
+    "endCombatFirst": "End the active combat before requesting a long rest.",
+    "voteInProgress": "A long-rest vote is already in progress.",
+    "noVoters": "There are no active non-GM players to vote.",
+    "noParty": "Select at least one character who will rest.",
+    "noCharacters": "No available player characters.",
+    "missingCharacter": "Cannot find character {id}. The clock was not advanced.",
+    "missingStats": "Missing wounds/strain stats for {name}.",
+    "requestTitle": "Long Rest — party vote",
+    "requestChat": "The GM proposes an 8-hour long rest for {actors} characters. Awaiting {count} player votes.",
+    "rejectedTitle": "Long Rest declined",
+    "rejectedChat": "At least one player declined. No time or actor values were changed.",
+    "completedTitle": "Long Rest completed",
+    "completedChat": "8 hours passed. {count} character(s) regained all suffered Strain and healed 1 Wound (minimum 0).",
+    "failureHelp": "Long Rest interrupted. Check the error and character values before starting a NEW vote; do not assume all changes were reverted.",
+    "notOwner": "You do not own this character.",
+    "alreadyRecovered": "This character already used the end-of-encounter recovery check in this encounter.",
+    "medicineAlready": "This patient already received a Medicine check in this encounter.",
+    "invalidMedicine": "Choose a healer and a patient with valid wound and strain tracks.",
+    "disabled": "Recovery Manager is disabled in world module settings.",
+    "voteSent": "Your vote was sent to the GM.",
+    "party": "Characters to recover",
+    "partyHint": "GM selects the actors who will receive Long Rest benefits. Only active non-GM player accounts vote; each account has one vote.",
+    "longRest": "Long Rest (8 hours)",
+    "longRestHint": "All active players must vote YES. One NO cancels. If everybody agrees, the GM advances the World Time by 8 hours, heals 1 suffered Wound and resets suffered Strain to 0 for each selected character.",
+    "propose": "Propose Long Rest",
+    "cancel": "Cancel proposal",
+    "agree": "Yes, rest",
+    "decline": "No, continue",
+    "bannerHint": "The GM asks whether the party takes an 8-hour long rest.",
+    "votesLeft": "Awaiting {count} vote(s).",
+    "character": "Character",
+    "skill": "Skill",
+    "postEncounter": "End-of-encounter Strain recovery",
+    "postEncounterHint": "Once per encounter: make a Simple (no purple dice) Cool or Discipline check. Enter NET successes from the native roll and apply to recover that many suffered Strain.",
+    "rollNative": "Open native roll",
+    "applyRecovery": "Apply recovery",
+    "newEncounter": "Start new recovery encounter",
+    "netSuccesses": "Net successes",
+    "netAdvantages": "Net advantages",
+    "medicine": "Medicine healing",
+    "medicineHint": "GM: choose healer/patient; roll the native Medicine check using the displayed difficulty. Once per patient per encounter. Recover wounds equal to net Successes and strain equal to net Advantages. Critical Injuries require separate treatment.",
+    "healer": "Healer",
+    "patient": "Patient",
+    "noTools": "Without medical tools (+1 difficulty)",
+    "difficulty": "Difficulty",
+    "applyMedicine": "Apply Medicine results",
+    "manualResultsHint": "Rolls use the native StarWarsFFG dialog. Type the NET results shown on the roll into the fields; no dice result is applied automatically. Game Master should verify the result.",
+    "missingSkill": "Skill {name} not found on this character.",
+    "wounds": "Wounds suffered",
+    "strain": "Strain suffered",
+    "status": {
+      "idle": "No active proposal",
+      "pending": "Awaiting votes",
+      "applying": "Applying rest…",
+      "completed": "Rest completed",
+      "rejected": "Declined",
+      "cancelled": "Cancelled by GM",
+      "error": "Error — review world and actor state"
+    },
+    "vote": {
+      "pending": "Not voted",
+      "yes": "Ready",
+      "no": "Not ready"
+    },
+    "criticalTreatment": "Critical Injury treatment",
+    "criticalTreatmentHint": "GM: choose a healer/patient in the Medicine section above, and a specific Critical Injury below. Medicine difficulty equals injury severity (+2 for self, +1 without tools). A successful result (1+ net Success) removes only this injury. A failed attempt may be repeated no sooner than after seven days of in-world time. The Critical Injury remains through ordinary Long Rests.",
+    "criticalInjury": "Critical Injury",
+    "noCritical": "No Critical Injuries on this patient",
+    "applyCritical": "Apply Critical treatment",
+    "criticalHealed": "Critical Injury removed",
+    "criticalFailed": "Failed — may retry after one in-world week",
+    "criticalCooldown": "Already treated within the past in-world week; choose another injury or wait.",
+    "invalidCritical": "Select a valid Critical Injury on this patient.",
+    "severity": "Severity",
+    "chooseRecoverySkill": "Choose your skill. Both dice pools are shown below — the player decides which to roll.",
+    "skillStats": "{characteristic}: {value} · Skill ranks: {rank}",
+    "noDice": "No dice",
+    "selfTreatment": "Treat myself (+2 difficulty)",
+    "selfTreatmentHint": "Self-treatment automatically sets the patient to the healer. Missing tools add +1 difficulty; the final difficulty can never exceed 5.",
+    "encounterRecoveryReady": "Encounter ended — choose Cool or Discipline to recover Strain."
+  },
+  "rangeConfig": {
+    "title": "Range Bands — configuration",
+    "intro": "Customize the range display. All radii are narrative estimates, not official Genesys distances.",
+    "preset": "Range size preset",
+    "compact": "Compact",
+    "standard": "Standard (default)",
+    "wide": "Wide",
+    "custom": "Custom radii",
+    "customHint": "Values are in grid cells and must increase: Engaged < Short < Medium < Long < Extreme. Your existing custom sizes are preserved.",
+    "radii": "Range band radii",
+    "cells": "cells",
+    "rangeShowFar": "Show Long & Extreme",
+    "rangeAutoNewRound": "New origin each combat round",
+    "rangeShowBadge": "Show movement controls on map",
+    "rangeSmartTargetLine": "Line to target",
+    "opacity": "Fill opacity (0-0.4)",
+    "save": "Save configuration",
+    "reloadHint": "After changing settings, you can reload the world for all players.",
+    "saveError": "Could not save configuration"
+  }
 }

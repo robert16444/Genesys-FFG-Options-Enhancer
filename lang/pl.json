@@ -586,7 +586,7 @@
       "upgradeAbility": "Upgrade Ability następnego testu",
       "upgradeDifficulty": "Upgrade Difficulty następnego testu",
       "actionToManeuver": "Zamień Akcję na manewr",
-      "clearAllEffects": "Usuń wszystkie efekty"
+      "clearAllEffects": "Usuń efekty Pilota"
     },
     "effects": {
       "boostNext": "Boost — następny test",
@@ -636,12 +636,12 @@
       "gmRequestSent": "Wysłano żądanie do GM.",
       "endTurnRequested": "Wysłano do GM prośbę o zakończenie tury.",
       "actionConverted": "Niewykorzystana Akcja została zamieniona na dodatkowy manewr w tej turze.",
-      "effectsCleared": "Usunięto {count} efektów z postaci {name}.",
-      "noEffectsToClear": "Postać {name} nie ma efektów do usunięcia."
+      "effectsCleared": "Usunięto {count} efektów obsługiwanych przez Pilota z postaci {name}. Inne efekty pozostały bez zmian.",
+      "noEffectsToClear": "Postać {name} nie ma efektów obsługiwanych przez Pilota do usunięcia."
     },
     "openFromToken": "Otwórz Pilota postaci",
-    "clearEffectsTitle": "Usunąć wszystkie efekty?",
-    "clearEffectsConfirm": "Czy na pewno usunąć wszystkie Active Effecty z postaci {name}? Zostanie usuniętych: {count}. Tej operacji nie można cofnąć.",
+    "clearEffectsTitle": "Usunąć efekty Pilota?",
+    "clearEffectsConfirm": "Usunąć {count} efektów, które można nadać Pilotem, z postaci {name}? Efekty talentów, przedmiotów, Obligacji i innych modułów zostaną zachowane. Tej operacji nie można cofnąć.",
     "cancel": "Anuluj"
   },
   "weaponAutomation": {
@@ -920,5 +920,274 @@
   },
   "GFOE.OfferSent": "Wysłano ofertę transferu.",
   "GFOE.ErrNoGM": "Aby wykonać transfer pieniędzy, GM musi być połączony z grą.",
-  "GFOE.ErrNoRecipientUser": "Brak aktywnego właściciela, który może zaakceptować ten transfer."
+  "GFOE.ErrNoRecipientUser": "Brak aktywnego właściciela, który może zaakceptować ten transfer.",
+  "obligations": {
+    "title": "Obligacje sesyjne",
+    "intro": "Zarządzaj obligacjami drużyny, rzuć k100 i nakładaj odwracalne kary do progu Strain na sesję.",
+    "settingName": "Włącz menedżer obligacji",
+    "settingHint": "Narzędzie MG w Token Controls: testy obligacji i tymczasowe obniżanie progu Strain.",
+    "party": "Drużyna i efekty sesyjne",
+    "partyHelp": "Zaznacz postacie biorące udział w sesji. Tylko one otrzymują kary i są uwzględniane przy imporcie obligacji.",
+    "selectPlayers": "Wybierz postacie graczy",
+    "noPlayers": "Nie znaleziono kart postaci. Najpierw utwórz postacie.",
+    "threshold": "Próg Strain",
+    "customForActor": "Indywidualne obniżenie tej postaci (0 usuwa karę)",
+    "list": "Tabela obligacji",
+    "import": "Wczytaj / synchronizuj z kart",
+    "add": "Dodaj obligację",
+    "importHelp": "Importuje przedmioty typu Obligation z zaznaczonych kart postaci. Aktualizuje wcześniej zaimportowane wpisy; wpisy ręczne pozostają bez zmian.",
+    "imported": "Zsynchronizowano {count} obligacji z kart postaci.",
+    "noObligations": "Brak obligacji. Dodaj je ręcznie lub wczytaj z kart postaci.",
+    "range": "Zakres k100",
+    "owner": "Postać",
+    "name": "Obligacja / opis",
+    "magnitude": "Punkty",
+    "moveUp": "Przesuń w górę",
+    "moveDown": "Przesuń w dół",
+    "remove": "Usuń",
+    "unassigned": "Niczyja (bez kary)",
+    "newEntry": "Nowa obligacja",
+    "totalValue": "Suma {total} / 100",
+    "over100": "Suma {total} (>100)",
+    "over100Help": "Suma obligacji przekracza 100. Można wylosować tylko zakresy 1-100; wpisy poza nimi nie wypadną. W razie potrzeby zmień kolejność.",
+    "rangeHelp": "Losowanie odbywa się według kolejności w tabeli. Wynik powyżej sumy to brak obligacji. Niczyja obligacja również nie nakłada kary.",
+    "rollSection": "Rzut na obligację",
+    "rollButton": "Rzuć k100 i zastosuj",
+    "notRolled": "Nie wykonano jeszcze rzutu na obligację.",
+    "noHit": "Nie wylosowano obligacji",
+    "noHitEffect": "Nikt nie ma obniżonego progu Strain. Wcześniejsze kary sesyjne cofnięto.",
+    "unassignedEffect": "Wylosowano obligację bez przypisanej postaci z drużyny. Nie nałożono kar.",
+    "doubles": "Dublet! Kary są podwojone (4 / 2).",
+    "regularRoll": "Zwykły wynik",
+    "effectsApplied": "{owner}: -{special} do progu Strain; reszta drużyny: -{others}.",
+    "rollHelp": "Normalnie: wylosowana postać -2, pozostali -1. Dublety 11, 22, …, 99 (i 00 = 100): -4 / -2. Wynik bez obligacji cofa wcześniejsze kary.",
+    "override": "Override MG — kary na sesję",
+    "overrideHelp": "Zastosuj własne kary dla drużyny albo wpisz osobne wartości dla każdej postaci w polach po prawej stronie powyżej.",
+    "priorityActor": "Wybrana postać",
+    "noPriority": "Bez wyróżnionej postaci",
+    "ownerReduction": "Kara wybranej postaci",
+    "partyReduction": "Kara pozostałych",
+    "applyOverride": "Zastosuj override drużyny",
+    "applyCustom": "Zastosuj wartości indywidualne",
+    "clearAll": "Cofnij wszystkie kary",
+    "manualEffect": "Override MG",
+    "manualEachEffect": "Indywidualny override MG",
+    "manualPartyEffect": "Wszystkie postacie z drużyny: -{value} do progu Strain.",
+    "manualApplied": "Zastosowano ręczne obniżenie progu Strain.",
+    "cleared": "Cofnięto wszystkie sesyjne efekty obligacji.",
+    "chatTitle": "Rzut na obligację sesyjną",
+    "chatFailed": "Rzut został zastosowany, ale nie udało się wysłać wyniku na czat.",
+    "gmOnly": "Tylko MG może używać menedżera obligacji.",
+    "missingStrain": "Postać {name} nie ma poprawnego progu Strain.",
+    "applyFailures": "Nie udało się zaktualizować efektów obligacji u: {names}. Sprawdź uprawnienia i efekty.",
+    "error": "Nie udało się wykonać operacji obligacji."
+  },
+  "ranges": {
+    "pilotTitle": "Range bandy i śledzenie ruchu",
+    "pilotDescription": "Okręgi zasięgu z punktu rozpoczęcia ruchu. Po przesunięciu tokena początek pozostaje na mapie, a przebytą trasę widać jako linię. To wskazówka narracyjna, nie twardy limit ruchu.",
+    "noToken": "Brak tokena na bieżącej scenie",
+    "chooseToken": "Zaznacz token postaci na mapie.",
+    "show": "Pokaż bandy",
+    "hide": "Ukryj bandy",
+    "startNew": "Nowy punkt startu",
+    "oneManeuver": "1 manewr (Short)",
+    "twoManeuvers": "2 manewry (Medium)",
+    "maneuversCount": "{count} manewr(y)",
+    "badgeInfo": "Od startu: {moved} pól / zasięg {limit} pól · trasa: {travel} pól",
+    "unitsHint": "Odległości wyrażone w wielkościach pól siatki; są umowne. Ustawienia świata pozwalają je dopasować do mapy. Brak automatycznego blokowania ruchu i uwzględniania ścian.",
+    "bands": {
+      "engaged": "Engaged",
+      "short": "Short",
+      "medium": "Medium",
+      "long": "Long",
+      "extreme": "Extreme",
+      "beyond": "Poza Extreme"
+    },
+    "settings": {
+      "rangeEnabled": {
+        "name": "Włącz nakładkę range bandów (domyślnie wyłączona)",
+        "hint": "Rysuje umowne zasięgi przy wybranym tokenie i zapamiętuje pozycję początkową jego ruchu."
+      },
+      "rangeShowFar": {
+        "name": "Pokazuj Long i Extreme",
+        "hint": "Domyślnie na mapie wyświetlane są tylko Engaged, Short i Medium."
+      },
+      "rangeAutoNewRound": {
+        "name": "Odśwież początek ruchu co rundę",
+        "hint": "Punkt startu ruchu będzie resetowany na początku nowej rundy walki, gdy token się poruszy, lub po zakończeniu walki."
+      },
+      "rangeShowBadge": {
+        "name": "Pokaż mały panel ruchu na mapie",
+        "hint": "Pokazuje nazwę tokena, obecną strefę, odległość od początku i przyciski działania nawet przy zamkniętym Pilocie."
+      },
+      "rangeFillOpacity": {
+        "name": "Przezroczystość wypełnienia range bandów",
+        "hint": "0 oznacza same kontury; większa wartość uwidacznia strefy."
+      },
+      "rangeShowOverlay": {
+        "name": "Moje range bandy na mapie",
+        "hint": "Ustawienie tylko dla tego użytkownika. Globalną możliwość działania włącza MG."
+      },
+      "rangeBudget": {
+        "name": "Mój podgląd: 1 czy 2 manewry",
+        "hint": "Zmienia jedynie wyróżniony obszar na mapie; nie wydaje ani nie przyznaje manewrów w Pilocie."
+      },
+      "rangeBandEngaged": {
+        "name": "Granica Engaged (w polach siatki)",
+        "hint": "Umowny promień od środka tokena, wyrażony w wielkościach pól siatki Foundry. Granice powinny rosnąć kolejno."
+      },
+      "rangeBandShort": {
+        "name": "Granica Short (w polach siatki)",
+        "hint": "Umowny promień od środka tokena, wyrażony w wielkościach pól siatki Foundry. Granice powinny rosnąć kolejno."
+      },
+      "rangeBandMedium": {
+        "name": "Granica Medium (w polach siatki)",
+        "hint": "Umowny promień od środka tokena, wyrażony w wielkościach pól siatki Foundry. Granice powinny rosnąć kolejno."
+      },
+      "rangeBandLong": {
+        "name": "Granica Long (w polach siatki)",
+        "hint": "Umowny promień od środka tokena, wyrażony w wielkościach pól siatki Foundry. Granice powinny rosnąć kolejno."
+      },
+      "rangeBandExtreme": {
+        "name": "Granica Extreme (w polach siatki)",
+        "hint": "Umowny promień od środka tokena, wyrażony w wielkościach pól siatki Foundry. Granice powinny rosnąć kolejno."
+      },
+      "rangeSmartEnabled": {
+        "name": "Inteligentne odległości i ataki (domyślnie wyłączone)",
+        "hint": "Sprawdza zasięg od wybranego tokena do celu Foundry, trudność, broń i otwiera test systemowy."
+      },
+      "rangeSmartTargetLine": {
+        "name": "Pokaż linię do wskazanego celu",
+        "hint": "Rysuje linię do celu przy włączonych inteligentnych zasięgach."
+      },
+      "rangeAdvancedConfig": {
+        "name": "Range Bands — wygląd i zachowanie",
+        "label": "Konfiguruj Range Bands",
+        "hint": "Jedno okno z profilami zasięgów, promieniami i opcjami wizualnymi."
+      }
+    },
+    "smart": {
+      "targetHint": "Wskaż token na cel (T), aby sprawdzić zasięg i trudność.",
+      "distance": "Około {cells} pól siatki",
+      "difficulty": "Trudność ataku",
+      "dice": "fioletowe kości",
+      "maneuvers": "Orientacyjny ruch: {count} manewrów",
+      "weapon": "Broń",
+      "roll": "Rzuć test ataku",
+      "outOfRange": "Cel poza zasięgiem tej broni.",
+      "beyond": "Cel poza zasięgiem Extreme.",
+      "melee": "Atak wręcz wymaga zasięgu Engaged.",
+      "engagedSpecial": "Strzelanie na Engaged może mieć dodatkowe kary zależne od broni. Rozstrzyga MG.",
+      "unknown": "Brak zasięgu broni na karcie — rozstrzyga MG.",
+      "chooseWeapon": "Najpierw wybierz broń.",
+      "missingSkill": "Na karcie nie znaleziono umiejętności broni: {skill}."
+    }
+  },
+  "recovery": {
+    "title": "Menedżer odpoczynku i leczenia",
+    "open": "Otwórz menedżer odpoczynku",
+    "intro": "Odpoczynek, regeneracja po spotkaniu i leczenie Medicine. Zmienia otrzymane rany i Strain, nie progi postaci.",
+    "gmOnly": "Tylko MG może wykonać tę czynność.",
+    "primaryGm": "Głosowanie i odpoczynek prowadzi główny aktywny MG.",
+    "endCombatFirst": "Zakończ bieżącą walkę przed zaproponowaniem długiego odpoczynku.",
+    "voteInProgress": "Trwa już głosowanie nad odpoczynkiem.",
+    "noVoters": "Nie ma aktywnych graczy (poza MG), którzy mogliby głosować.",
+    "noParty": "Wybierz co najmniej jedną odpoczywającą postać.",
+    "noCharacters": "Brak dostępnych postaci.",
+    "missingCharacter": "Nie znaleziono postaci {id}. Nie zmieniono czasu świata.",
+    "missingStats": "Brak statystyk ran/Strain u postaci {name}.",
+    "requestTitle": "Długi odpoczynek — głosowanie drużyny",
+    "requestChat": "MG proponuje 8-godzinny odpoczynek dla {actors} postaci. Oczekiwanie na {count} głosów.",
+    "rejectedTitle": "Długi odpoczynek odrzucony",
+    "rejectedChat": "Co najmniej jedna osoba odmówiła. Nie zmieniono czasu ani statystyk.",
+    "completedTitle": "Długi odpoczynek zakończony",
+    "completedChat": "Upłynęło 8 godzin. {count} postaci odnowiło cały otrzymany Strain oraz wyleczyło 1 ranę (nie poniżej zera).",
+    "failureHelp": "Przerwano wykonywanie odpoczynku. Sprawdź błędy i wartości postaci przed NOWYM głosowaniem — nie zakładaj, że częściowe zmiany się cofnęły.",
+    "notOwner": "Nie masz uprawnień do tej postaci.",
+    "alreadyRecovered": "Ta postać już wykonała regenerację Strain po tym spotkaniu.",
+    "medicineAlready": "Na tym pacjencie wykonano już test Medicine w tym spotkaniu.",
+    "invalidMedicine": "Wybierz medyka i pacjenta z właściwymi pulami ran i Strain.",
+    "disabled": "Menedżer odpoczynku jest wyłączony w ustawieniach modułu.",
+    "voteSent": "Twój głos wysłano do MG.",
+    "party": "Postacie objęte odpoczynkiem",
+    "partyHint": "MG wybiera postacie, których statystyki mają się odnowić. Głosują wszyscy aktywni gracze poza MG — jeden gracz, jeden głos.",
+    "longRest": "Długi odpoczynek (8 godzin)",
+    "longRestHint": "Wszyscy aktywni gracze muszą wybrać TAK. Jeden głos NIE przerywa propozycję. Przy jednomyślnej zgodzie MG przesuwa czas świata o 8 godzin, leczy 1 otrzymaną ranę i zeruje otrzymany Strain na wybranych kartach.",
+    "propose": "Zaproponuj odpoczynek",
+    "cancel": "Anuluj propozycję",
+    "agree": "Tak, odpoczywamy",
+    "decline": "Nie, idziemy dalej",
+    "bannerHint": "MG pyta, czy drużyna robi 8-godzinny długi odpoczynek.",
+    "votesLeft": "Oczekuje na {count} głosów.",
+    "character": "Postać",
+    "skill": "Umiejętność",
+    "postEncounter": "Regeneracja Strain po spotkaniu",
+    "postEncounterHint": "Raz na spotkanie: prosty test Cool lub Discipline (bez fioletowych kości). Wpisz NETTO sukcesy z rzutu i odzyskaj tyle otrzymanego Strain.",
+    "rollNative": "Otwórz rzut systemowy",
+    "applyRecovery": "Zastosuj regenerację",
+    "newEncounter": "Nowe spotkanie regeneracji",
+    "netSuccesses": "Sukcesy netto",
+    "netAdvantages": "Przewagi netto",
+    "medicine": "Leczenie Medicine",
+    "medicineHint": "MG wybiera medyka i pacjenta. Test Medicine ma pokazaną trudność i limit: raz na pacjenta na spotkanie. Sukcesy netto leczą rany, przewagi netto — Strain. Critical Injuries wymagają osobnego leczenia.",
+    "healer": "Medyk",
+    "patient": "Pacjent",
+    "noTools": "Bez narzędzi medycznych (+1 trudność)",
+    "difficulty": "Trudność",
+    "applyMedicine": "Zastosuj wyniki Medicine",
+    "manualResultsHint": "Rzuty otwierają systemowe okno StarWarsFFG. Wpisz wyniki NETTO widoczne na rzucie — nie są automatycznie pobierane. MG powinien sprawdzić wynik.",
+    "missingSkill": "Na karcie brakuje umiejętności {name}.",
+    "wounds": "Otrzymane rany",
+    "strain": "Otrzymany Strain",
+    "status": {
+      "idle": "Brak aktywnej propozycji",
+      "pending": "Trwa głosowanie",
+      "applying": "Wykonywanie odpoczynku…",
+      "completed": "Odpoczynek zakończony",
+      "rejected": "Odmówiono",
+      "cancelled": "Anulowano przez MG",
+      "error": "Błąd — sprawdź czas i postacie"
+    },
+    "vote": {
+      "pending": "Jeszcze nie głosował",
+      "yes": "Gotowy",
+      "no": "Nie jest gotowy"
+    },
+    "criticalTreatment": "Leczenie obrażeń krytycznych",
+    "criticalTreatmentHint": "MG wybiera medyka i pacjenta powyżej w sekcji Medicine, a tutaj konkretną Critical Injury. Trudność to poziom obrażenia (+2 za leczenie siebie, +1 bez narzędzi). Sukces (co najmniej 1 netto) usuwa tylko to obrażenie. Po nieudanej próbie trzeba odczekać tydzień czasu świata. Zwykły długi odpoczynek nie leczy Critical Injuries.",
+    "criticalInjury": "Obrażenie krytyczne",
+    "noCritical": "Ta postać nie ma Critical Injuries",
+    "applyCritical": "Zastosuj leczenie krytyka",
+    "criticalHealed": "Usunięto obrażenie krytyczne",
+    "criticalFailed": "Niepowodzenie — kolejna próba za tydzień czasu świata",
+    "criticalCooldown": "Próbowano już leczyć to obrażenie w ciągu ostatniego tygodnia czasu świata.",
+    "invalidCritical": "Wybierz obrażenie krytyczne należące do pacjenta.",
+    "severity": "Poziom trudności",
+    "chooseRecoverySkill": "Wybierz umiejętność. Kości obu testów są pokazane poniżej — wybór należy do gracza.",
+    "skillStats": "{characteristic}: {value} · Ranga umiejętności: {rank}",
+    "noDice": "Brak kości",
+    "selfTreatment": "Leczę samego siebie (+2 trudności)",
+    "selfTreatmentHint": "Włączenie samoleczenia automatycznie ustawi pacjenta jako medyka. Brak narzędzi to dodatkowe +1; łączna trudność nigdy nie przekroczy 5.",
+    "encounterRecoveryReady": "Zakończono encounter — wybierz Cool lub Discipline, aby odzyskać Strain."
+  },
+  "rangeConfig": {
+    "title": "Range Bands — konfiguracja",
+    "intro": "Dostosuj wygląd stref. Wybrane promienie są orientacyjne, nie zastępują zasad narracyjnego zasięgu Genesys.",
+    "preset": "Profil rozmiarów zasięgu",
+    "compact": "Kompaktowy",
+    "standard": "Standardowy (domyślny)",
+    "wide": "Rozległy",
+    "custom": "Własne promienie",
+    "customHint": "Wartości w polach siatki muszą rosnąć: Engaged < Short < Medium < Long < Extreme. Dotychczasowe własne wartości zostają zachowane.",
+    "radii": "Promienie range bandów",
+    "cells": "pola",
+    "rangeShowFar": "Pokazuj Long i Extreme",
+    "rangeAutoNewRound": "Nowy punkt startu co rundę",
+    "rangeShowBadge": "Panel ruchu na mapie",
+    "rangeSmartTargetLine": "Linia do celu",
+    "opacity": "Przezroczystość wypełnienia (0-0,4)",
+    "save": "Zapisz konfigurację",
+    "reloadHint": "Po zapisaniu zmienionych opcji możesz przeładować świat dla wszystkich graczy.",
+    "saveError": "Nie udało się zapisać konfiguracji"
+  }
 }

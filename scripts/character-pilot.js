@@ -1,6 +1,10 @@
+import { withScrollPreservationV2 } from './scroll-persistence.js';
 import { Lang } from "./i18n.js";
 import { applyStackableNextCheckEffect } from "./next-check-effects.js";
 import { GUARDED_STANCE_STATUS_ID, buildGuardedStanceChanges } from "./status-effects.js";
+import { pilotClearableActorEffects } from "./pilot-effect-cleanup.js";
+import { rangePilotSection, rangeAction, selectRangeWeapon } from "./range-bands.js";
+import { openRecoveryManager } from "./recovery-manager.js";
 import { isElementLike, ownerDocumentOf } from "./popout-compat.js";
 
 const MODULE_ID = "genesys-ffg-options-enhancer";
@@ -666,9 +670,22 @@ async function endTurn(actor) {
   if (sent) ui.notifications?.info(t("info.endTurnRequested"));
 }
 
+function pilotCleanupStatusIds() {
+  const ids = [GUARDED_STANCE_STATUS_ID];
+  for (const kind of ['prone', 'staggered', 'disoriented', 'immobilized', 'invisible', 'blinded']) {
+    const spec = statusSpec(kind);
+    if (!spec) continue;
+    ids.push(...spec.candidates.filter(Boolean));
+    if (spec.fallback) ids.push(spec.fallback);
+    const currentDefinition = findStatus(spec.candidates, spec.fragments);
+    if (currentDefinition?.id) ids.push(currentDefinition.id);
+  }
+  return ids;
+}
+
 async function clearAllActorEffects(actor) {
   if (!game.user?.isGM || !actor) return false;
-  const effects = Array.from(actor.effects?.contents ?? actor.effects ?? []);
+  const effects = pilotClearableActorEffects(actor, pilotCleanupStatusIds());
   if (!effects.length) {
     ui.notifications?.info(t("info.noEffectsToClear", { name: actor.name }));
     return false;
@@ -785,7 +802,7 @@ function refreshPilot() {
   } catch (_) {}
 }
 
-export class CharacterPilotApp extends foundry.applications.api.ApplicationV2 {
+export class CharacterPilotApp extends withScrollPreservationV2(foundry.applications.api.ApplicationV2) {
   constructor(options = {}) {
     super({ ...options, window: { ...(options.window ?? {}), title: t("title") } });
     const initial = options.actorUuid ? actorFromSocketRef(options.actorUuid, options.actorId) : null;
@@ -939,6 +956,8 @@ export class CharacterPilotApp extends foundry.applications.api.ApplicationV2 {
           <div class="gfoe-pilot-effects">${effectHtml}</div>
         </section>
 
+        ${rangePilotSection(actor)}
+        ${game.settings.get(MODULE_ID, "recoveryEnabled") ? `<section class="gfoe-pilot-section"><h3><i class="fa-solid fa-bed"></i> ${esc(Lang.t("recovery.title"))}</h3><div class="gfoe-pilot-actions">${button("open-recovery", Lang.t("recovery.open"), "fa-solid fa-heart-pulse")}</div></section>` : ""}
         ${gmTools}
       </div>`;
     return template.content;
@@ -953,6 +972,10 @@ export class CharacterPilotApp extends foundry.applications.api.ApplicationV2 {
     const root = this.element?.querySelector?.(".gfoe-pilot-root");
     if (!root) return;
 
+    root.querySelector("[data-range-pilot-weapon]")?.addEventListener("change", event => {
+      selectRangeWeapon(this.actor?.id, event.currentTarget.value);
+      if (this.rendered) this.render({ force: true });
+    });
     root.querySelector("[data-role='actor-select']")?.addEventListener("change", event => {
       this.actorId = event.currentTarget.value;
       this.actorUuid = game.actors?.get(this.actorId)?.uuid ?? null;
@@ -979,6 +1002,8 @@ export class CharacterPilotApp extends foundry.applications.api.ApplicationV2 {
     if (!actor) return;
 
     if (action.startsWith("target-")) return gmTargetAction(action);
+    if (action.startsWith("range-")) return rangeAction(action.slice(6), actor.id);
+    if (action === "open-recovery") return openRecoveryManager({ actorId: actor.id });
     switch (action) {
       case "open-sheet": return actor.sheet?.render?.(true);
       case "toggle-action": {

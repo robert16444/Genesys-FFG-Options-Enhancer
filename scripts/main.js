@@ -17,6 +17,9 @@ import { registerWeaponAutomationSettings, registerWeaponAutomationFeature, hand
 import { openCriticalManager, initializeCriticalManager } from "./critical-manager.js";
 import { registerAdditionalDefenseSettings, registerAdditionalDefenseFeature } from "./defense-skills.js";
 import { registerCombatCarouselSettings, initializeCombatCarousel } from "./combat-carousel.js";
+import { registerObligationManagerSettings, initializeObligationManager, openObligationManager } from "./obligation-manager.js";
+import { registerRangeBandSettings, initializeRangeBands } from "./range-bands.js";
+import { registerRecoverySettings, initializeRecoveryManager, openRecoveryManager, handleRecoverySocket } from "./recovery-manager.js";
 
 const MODULE_ID = "genesys-ffg-options-enhancer";
 const DEBUG = false;
@@ -38,6 +41,9 @@ Hooks.once("init", () => {
   try { registerWeaponAutomationSettings(); } catch (e) { console.error(`${MODULE_ID} | weapon automation settings registration failed`, e); }
   try { registerAdditionalDefenseSettings(); } catch (e) { console.error(`${MODULE_ID} | additional defense settings registration failed`, e); }
   try { registerCombatCarouselSettings(); } catch (e) { console.error(`${MODULE_ID} | combat carousel settings registration failed`, e); }
+  try { registerObligationManagerSettings(); } catch (e) { console.error(`${MODULE_ID} | obligation settings registration failed`, e); }
+  try { registerRangeBandSettings(); } catch (e) { console.error(`${MODULE_ID} | range band settings registration failed`, e); }
+  try { registerRecoverySettings(); } catch (e) { console.error(`${MODULE_ID} | recovery settings registration failed`, e); }
   // Register Spend Results chat rendering during init so roll messages get the
   // remaining-results panel and its direct Spend Results button.
   try { registerResultSpenderFeature(); } catch (e) { console.error(`${MODULE_ID} | result spender registration failed`, e); }
@@ -49,7 +55,7 @@ Hooks.once("init", () => {
       name: game.i18n?.localize?.("settings.activationCostLabelName") ?? "Activation cost label",
       hint: game.i18n?.localize?.("settings.activationCostLabelHint") ?? "Text in a spell description that enables the Cast button (default). Case-insensitive.",
       scope: "world",
-      config: true,
+      config: true, requiresReload: true,
       type: String,
       default: "Koszt aktywacji"
     });
@@ -57,55 +63,49 @@ Hooks.once("init", () => {
       name: game.i18n?.localize?.("settings.enableCurrencyName") ?? "Enable currency manager",
       hint: game.i18n?.localize?.("settings.enableCurrencyHint") ?? "If unchecked, currency UI and hooks are disabled.",
       scope: "world",
-      config: true,
+      config: true, requiresReload: true,
       type: Boolean,
       default: true,
-      onChange: (v) => { try { if (game.user?.isGM && game.socket) game.socket.emit(`module.${MODULE_ID}`, { type: "reloadAll" }); } catch (_) {} setTimeout(() => { try { window.location.reload(); } catch(e) {} }, 100); }
     });
     game.settings.register(MODULE_ID, "enableItemSend", {
       name: game.i18n?.localize?.("settings.enableItemSendName") ?? "Enable item transfer",
       hint: game.i18n?.localize?.("settings.enableItemSendHint") ?? "If unchecked, sending items between actors is disabled.",
       scope: "world",
-      config: true,
+      config: true, requiresReload: true,
       type: Boolean,
       default: true,
-      onChange: (v) => { try { if (game.user?.isGM && game.socket) game.socket.emit(`module.${MODULE_ID}`, { type: "reloadAll" }); } catch (_) {} setTimeout(() => { try { window.location.reload(); } catch(e) {} }, 100); }
     });
     game.settings.register(MODULE_ID, "enableTalentSearch", {
       name: game.i18n?.localize?.("settings.enableTalentSearchName") ?? "Enable talent/spell search",
       hint: game.i18n?.localize?.("settings.enableTalentSearchHint") ?? "If unchecked, the Talent Search tool is hidden and disabled.",
       scope: "world",
-      config: true,
+      config: true, requiresReload: true,
       type: Boolean,
       default: true,
-      onChange: (v) => { try { if (game.user?.isGM && game.socket) game.socket.emit(`module.${MODULE_ID}`, { type: "reloadAll" }); } catch (_) {} setTimeout(() => { try { window.location.reload(); } catch(e) {} }, 100); }
     });
     game.settings.register(MODULE_ID, "enableRequestRolls", {
       name: game.i18n?.localize?.("settings.enableRequestRollsName") ?? "Enable roll requests",
       hint: game.i18n?.localize?.("settings.enableRequestRollsHint") ?? "If unchecked, the Request a Roll tool is hidden and disabled.",
       scope: "world",
-      config: true,
+      config: true, requiresReload: true,
       type: Boolean,
       default: true,
-      onChange: (v) => { try { if (game.user?.isGM && game.socket) game.socket.emit(`module.${MODULE_ID}`, { type: "reloadAll" }); } catch (_) {} setTimeout(() => { try { window.location.reload(); } catch(e) {} }, 100); }
     });
     game.settings.register(MODULE_ID, "enableCharacterPilot", {
       name: game.i18n?.localize?.("settings.enableCharacterPilotName") ?? "Enable Character Pilot",
       hint: game.i18n?.localize?.("settings.enableCharacterPilotHint") ?? "Show the Character Pilot automation tool in Scene Controls.",
       scope: "world",
-      config: true,
+      config: true, requiresReload: true,
       type: Boolean,
       default: true,
-      onChange: () => { try { if (game.user?.isGM && game.socket) game.socket.emit(`module.${MODULE_ID}`, { type: "reloadAll" }); } catch (_) {} setTimeout(() => { try { window.location.reload(); } catch(e) {} }, 100); }
     });
     game.settings.register(MODULE_ID, "enableCriticalManager", {
       name: game.i18n?.localize?.("settings.enableCriticalManagerName") ?? "Enable Critical Injury Manager",
       hint: game.i18n?.localize?.("settings.enableCriticalManagerHint") ?? "Show the GM Critical Injury Manager in Scene Controls.",
       scope: "world",
-      config: true,
+      config: true, requiresReload: true,
       type: Boolean,
       default: true,
-      onChange: () => { try { if (game.user?.isGM && game.socket) game.socket.emit(`module.${MODULE_ID}`, { type: "reloadAll" }); } catch (_) {} setTimeout(() => { try { window.location.reload(); } catch(e) {} }, 100); }
     });
   } catch (e) { console.error(MODULE_ID, e); }
 
@@ -160,6 +160,24 @@ Hooks.once("init", () => {
       onClick: () => openCharacterPilot()
     });
 
+    if (game.user?.isGM && isFeatureEnabled("enableObligationManager", true)) addTool({
+      name: "gfoe-obligations",
+      title: Lang.t("obligations.title"),
+      icon: "fa-solid fa-scale-balanced",
+      button: true,
+      visible: true,
+      onClick: () => openObligationManager()
+    });
+
+    if (isFeatureEnabled("recoveryEnabled", false)) addTool({
+      name: "gfoe-recovery",
+      title: Lang.t("recovery.title"),
+      icon: "fa-solid fa-bed",
+      button: true,
+      visible: true,
+      onClick: () => openRecoveryManager()
+    });
+
     if (game.user?.isGM && isFeatureEnabled("enableCriticalManager", true)) addTool({
       name: "gfoe-critical-manager",
       title: Lang.t("criticalManager.title"),
@@ -190,6 +208,8 @@ Hooks.once("ready", async () => {
 
   try { registerVisionStatusEffects(); } catch (e) { console.error(`${MODULE_ID} | vision status effects refresh failed`, e); }
   try { registerGuardedStanceAutomation(); } catch (e) { console.error(`${MODULE_ID} | guarded stance automation refresh failed`, e); }
+  try { initializeRangeBands(); } catch (e) { console.error(`${MODULE_ID} | range band registration failed`, e); }
+  try { initializeRecoveryManager(); } catch (e) { console.error(`${MODULE_ID} | recovery registration failed`, e); }
   if (isFeatureEnabled("enableCharacterPilot", true)) {
     try { initializeCharacterPilot(); } catch (e) { console.error(`${MODULE_ID} | character pilot registration failed`, e); }
   }
@@ -199,6 +219,7 @@ Hooks.once("ready", async () => {
   try { registerNextCheckStatusCounterIntegration(); } catch (e) { console.error(`${MODULE_ID} | Status Counter integration registration failed`, e); }
   try { registerNextCheckRollAutomation(); } catch (e) { console.error(`${MODULE_ID} | next-check roll automation registration failed`, e); }
   try { initializeCombatCarousel(); } catch (e) { console.error(`${MODULE_ID} | combat carousel registration failed`, e); }
+  if (game.user?.isGM) { try { initializeObligationManager(); } catch (e) { console.error(`${MODULE_ID} | obligation manager registration failed`, e); } }
   if (isFeatureEnabled("enableResultSpender", true)) {
     try { registerPendingNextAllySlotAutomation(); } catch (e) { console.error(`${MODULE_ID} | pending next-ally slot automation registration failed`, e); }
   }
@@ -220,6 +241,8 @@ Hooks.once("ready", async () => {
         setTimeout(() => { try { window.location.reload(); } catch (_) {} }, 50);
         return;
       }
+
+      if (await handleRecoverySocket(payload)) return;
 
       if (payload.type === "ROLL_REQUEST") {
         if (!isFeatureEnabled("enableRequestRolls", true)) return;
@@ -465,7 +488,7 @@ Hooks.once('init', () => {
     name: game.i18n.localize("GFOE.SettingSilverPerGoldName"),
     hint: game.i18n.localize("GFOE.SettingSilverPerGoldHint"),
     scope: "world",
-    config: true,
+    config: true, requiresReload: true,
     type: Number,
     default: 10
   });
@@ -473,7 +496,7 @@ Hooks.once('init', () => {
     name: game.i18n.localize("GFOE.SettingBronzePerSilverName"),
     hint: game.i18n.localize("GFOE.SettingBronzePerSilverHint"),
     scope: "world",
-    config: true,
+    config: true, requiresReload: true,
     type: Number,
     default: 10
   });

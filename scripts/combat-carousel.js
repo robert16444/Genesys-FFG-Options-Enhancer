@@ -418,7 +418,7 @@ export function registerCombatCarouselSettings() {
     name: game.i18n?.localize?.("settings.enableCombatCarouselName") ?? "Enable combat carousel",
     hint: game.i18n?.localize?.("settings.enableCombatCarouselHint") ?? "Shows a Genesys initiative-slot carousel at the top of the canvas and allows slots to be claimed from it.",
     scope: "world",
-    config: true,
+    config: true, requiresReload: true,
     type: Boolean,
     default: true,
     onChange: () => queueCarouselRender(0, true)

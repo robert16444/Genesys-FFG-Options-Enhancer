@@ -38,15 +38,14 @@ Hooks.once("init", async () => {
     name: "Language",
     hint: "Select module UI language (no auto-detect).",
     scope: "world",
-    config: true,
+    config: true, requiresReload: true,
     type: String,
     choices: {
       
       "en": "English",
       "pl": "Polski"
     },
-    default: "en",
-    onChange: () => window.location.reload()
+    default: "en"
   });
   
 await Lang.init();

@@ -1366,25 +1366,17 @@ export function registerWeaponAutomationSettings() {
       name: game.i18n?.localize?.("settings.enableWeaponAutomationName") ?? "Enable weapon automation",
       hint: game.i18n?.localize?.("settings.enableWeaponAutomationHint") ?? "Adds damage application and weapon-quality automation to weapon rolls.",
       scope: "world",
-      config: true,
+      config: true, requiresReload: true,
       type: Boolean,
-      default: true,
-      onChange: () => {
-        try { if (game.user?.isGM && game.socket) game.socket.emit(`module.${MODULE_ID}`, { type: "reloadAll" }); } catch (_) {}
-        setTimeout(() => { try { window.location.reload(); } catch (_) {} }, 100);
-      }
+      default: true
     });
     game.settings.register(MODULE_ID, FUDGE_SETTING, {
       name: game.i18n?.localize?.("settings.enableGMRollFudgingName") ?? "Enable GM roll fudging",
       hint: game.i18n?.localize?.("settings.enableGMRollFudgingHint") ?? "Adds a GM-only button to failed weapon attacks that can force the attack to count and display as a hit.",
       scope: "world",
-      config: true,
+      config: true, requiresReload: true,
       type: Boolean,
-      default: false,
-      onChange: () => {
-        try { if (game.user?.isGM && game.socket) game.socket.emit(`module.${MODULE_ID}`, { type: "reloadAll" }); } catch (_) {}
-        setTimeout(() => { try { window.location.reload(); } catch (_) {} }, 100);
-      }
+      default: false
     });
   } catch (err) {
     console.error(`${MODULE_ID} | weapon automation | settings registration failed`, err);

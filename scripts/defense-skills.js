@@ -1,3 +1,5 @@
+import { withScrollPreservationV2 } from './scroll-persistence.js';
+import { offerWorldReload } from "./settings-reload.js";
 import { Lang } from "./i18n.js";
 
 const MODULE_ID = "genesys-ffg-options-enhancer";
@@ -304,7 +306,7 @@ function onRenderRollBuilder(app, html) {
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
-export class DefenseSkillsConfig extends HandlebarsApplicationMixin(ApplicationV2) {
+export class DefenseSkillsConfig extends HandlebarsApplicationMixin(withScrollPreservationV2(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-defense-skills-config`,
     tag: "form",
@@ -388,10 +390,15 @@ export class DefenseSkillsConfig extends HandlebarsApplicationMixin(ApplicationV
       if (input.value === "ranged") ranged.push(id);
     }
 
-    await game.settings.set(MODULE_ID, MELEE_SETTING, JSON.stringify(melee));
-    await game.settings.set(MODULE_ID, RANGED_SETTING, JSON.stringify(ranged));
+    const nextMelee = JSON.stringify(melee), nextRanged = JSON.stringify(ranged);
+    const changed = nextMelee !== game.settings.get(MODULE_ID, MELEE_SETTING) || nextRanged !== game.settings.get(MODULE_ID, RANGED_SETTING);
+    if (changed) {
+      await game.settings.set(MODULE_ID, MELEE_SETTING, nextMelee);
+      await game.settings.set(MODULE_ID, RANGED_SETTING, nextRanged);
+    }
     ui.notifications?.info(Lang.t("defenseSkills.saved"));
     await this.close();
+    if (changed) await offerWorldReload();
   }
 }
 

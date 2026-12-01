@@ -1,3 +1,4 @@
+import { withScrollPreservationV2 } from './scroll-persistence.js';
 import { Lang } from "./i18n.js";
 import { ownerDocumentOf } from "./popout-compat.js";
 
@@ -253,7 +254,7 @@ async function createCriticalChatMessage({ actor, sourceItem, folder, roll, rawR
   });
 }
 
-export class CriticalManagerApp extends foundry.applications.api.ApplicationV2 {
+export class CriticalManagerApp extends withScrollPreservationV2(foundry.applications.api.ApplicationV2) {
   constructor(options = {}) {
     super({ ...options, window: { ...(options.window ?? {}), title: t("title") } });
     this.targetUuid = options.actorUuid ?? null;

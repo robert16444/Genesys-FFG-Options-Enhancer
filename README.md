@@ -7,8 +7,6 @@
 **Genesys FFG Options Enhancer** is a quality-of-life module for **Foundry VTT** designed for the [Genesys RPG / Star Wars FFG](https://github.com/StarWarsFoundryVTT/StarWarsFFG) system.  
 It adds GM and player tools, combat automation, initiative utilities, inventory and currency management, and other QoL improvements while relying on the system's native mechanics wherever possible.
 
----
-
 ## Features
 
 ### GM Tools
@@ -114,6 +112,8 @@ Accessible from **Token Controls → Talent Search**
 ---
 
 #### Character Pilot
+
+**GM effect cleanup:** The *Clear Pilot effects* action removes only temporary statuses that Character Pilot can apply (Prone, Staggered, Disoriented, Immobilized, Invisible, Blinded, Guarded Stance, Cover, and next-check Boost/Setback/Ability/Difficulty upgrades). It matches exact status IDs or Pilot-specific flags, not effect names. Permanent talent effects (`purchased-*`), unrelated Active Effects, and session Obligation penalties are preserved. The confirmation displays the number of eligible effects; if none are present, no other effects are touched.
 - Dedicated combat control panel for commonly used actions and maneuvers.
 - Tracks current turn resources such as Action and Maneuvers.
 - Supports common actions such as:
@@ -253,7 +253,7 @@ Accessible from **Character sheet (Gear & Equipment tab)** — currency symbol o
 
 ## Module Settings
 
-> All feature toggles auto-reload the world for every connected client when changed and saved.
+> Some legacy feature switches reload connected clients; Range Bands and Recovery switches take effect through UI/hook refresh. Always enable the relevant world setting for a new optional feature.
 
 ### Language
 - **`language`** — Module UI language (English / Polish). Changing this reloads the client UI.
@@ -296,6 +296,90 @@ Accessible from **Character sheet (Gear & Equipment tab)** — currency symbol o
 - ✅ **Star Wars FFG**
 
 The module is designed to use the StarWarsFFG system's existing dialogs, actors, combat slots and roll mechanics wherever possible instead of replacing them.
+
+---
+
+### Session Obligation Manager (GM)
+
+Accessible through **Token Controls → Session Obligations** (balance-scale icon). Can be disabled independently in the module settings. Available in English and Polish.
+
+1. Check the characters participating in the session. The manager initially suggests characters assigned to players or owned by non-GM users; you can adjust the list.
+2. Use **Sync from sheets** to import `obligation` items with their `system.magnitude` from the selected character sheets. You can also add/edit/remove/reorder entries manually. An entry may be assigned to *Unassigned* to represent an Obligation that does not penalize a character.
+3. **Roll d100 and apply** performs a public Foundry percentile roll and resolves entries in the displayed order. On a hit, the responsible PC loses **2** Strain Threshold and the rest of the selected party lose **1** for that session. For doubles (11, 22, …, 99, and 00 represented as 100), reductions become **4 / 2**. Rolls outside the table, or an unassigned entry, impose **no reduction** and clear previous Obligation penalties.
+4. **GM override** permits custom reductions for an affected PC and the rest of the party; alternatively, type a value in each actor's individual reduction field and click **Apply individual values**.
+5. **Clear all penalties** removes the module's session effects from all actors and resets the displayed last roll. This does not alter current strain or pre-existing non-Obligation effects.
+
+Penalties are applied as **named Active Effects** modifying `system.stats.strain.max`, not by overwriting the actor's permanent maximum. Re-rolling and GM overrides replace the module's previous effects instead of stacking them. Data is saved as a GM-controlled world setting and shared with connected GMs.
+
+**Important:** Obligation is an *Edge of the Empire* / Star Wars FFG mechanic. For a Genesys campaign, use it when that mechanic is part of your game's rules. If the total Obligation exceeds 100, only values in the percentile range 1–100 can be reached; the UI warns you when later entries are outside that range.
+
+---
+
+### Range Bands & Movement Tracker
+
+**Optional: disabled by default.** Enable **Range Bands overlay** under *Configure Settings → Module Settings → Genesys FFG Options Enhancer*. A range preview appears when you select a token belonging to a character you own; GMs may select any actor token. The preview works even when Character Pilot is closed.
+
+**What is drawn:**
+
+- Engaged, Short, Medium, and (optionally) Long/Extreme concentric boundaries around the selected token. By default, distant bands are hidden to keep the scene readable.
+- An emphasized reachable area for a **one-maneuver (Short)** or **two-maneuver (Medium)** *visual estimate*. This selection does **not** deduct maneuvers from Character Pilot or limit actual token movement.
+- The token's **original position** is remembered in a scene token flag as soon as movement begins. Moving the token does not cause the circles to follow it: the movement's origin stays in place.
+- A visible trail of visited positions and a current-position marker. The trail and starting point survive token re-selection and reloading the scene. Saved trail points are bounded to limit data growth.
+- A small on-map panel showing current range, displacement from the origin and accumulated movement; **New start position**, **1/2 maneuvers**, and **Hide**. These controls also appear under **Character Pilot → Range Bands & Movement Tracker**.
+
+**GM settings (world):** two main toggles (**Range Bands Overlay** and **Smart Distances & Attacks**) and one **Configure Range Bands** button. That editor offers Compact, Standard and Wide radius presets, or Custom for individual Engaged/Short/Medium/Long/Extreme sizes (grid-cell units), plus Long/Extreme visibility, fill opacity, map controls, round reset and the targeting line. Previous world radii and preferences are retained. **Client controls:** personal visibility and 1/2 maneuver preview live in the Character Pilot and map badge rather than the global settings list. After saving a GM option, accept the world reload prompt to apply settings across clients.
+
+**How to use:** select a token → visually plan movement → drag it → the original starting point and movement rings remain where movement began. After taking another move, the path continues. Click **New start position** when starting a fresh movement; if the auto-reset option is enabled, the display starts from the character's current position in the next combat round. When outside combat, manual reset is available at any time.
+
+**Rules note:** Genesys/StarWarsFFG uses *narrative* range bands, not fixed distances. The default ring radii are **approximate visualization presets** (Engaged 1, Short 6, Medium 24, Long 60, Extreme 120 grid cells), not official fixed distances. The GM should tune them to the scene and apply normal maneuver/range-band rules. The preview does not account for walls, line of sight, elevation, difficult terrain, or movement along winding paths, and intentionally does not block movement. It is a visual aid, not a substitute for GM adjudication.
+
+**Technical note:** This feature draws read-only PIXI graphics on Foundry's interface canvas without adding Active Effects or altering strain, actor, or combat data. Only movement-origin/trail data is stored on the moved Token Document. The implementation uses Foundry v13/v14 document/canvas hooks and PixiJS 7/8-compatible drawing. Static and mocked tests have passed, but in-game validation in Foundry v13/v14 is still recommended before a public release.
+
+
+---
+
+## Range Bands 2.0 - Smart Distances & Attack Guidance
+
+**Both switches default to OFF:** (1) `rangeEnabled` - original overlay, and (2) `rangeSmartEnabled` - 2.0 targeting. Configure in *Foundry → Settings → Configure Settings → Module Settings → Genesys FFG Options Enhancer*. Use the single **Configure Range Bands** submenu for optional preferences including `rangeSmartTargetLine`; after changing settings, reload the world when prompted.
+
+**How to use:**
+
+1. Activate both feature settings. Select one of your character's tokens (GM may select any token).
+2. **Target** an enemy or another token using Foundry's regular target control (`T`). The map's Range panel shows estimated range, footprint-to-footprint distance in grid cells, base ranged attack difficulty, and an estimated maneuver reminder.
+3. Select the equipped/available weapon using the dropdown in the map's Range panel or Character Pilot. The UI checks the weapon's `system.range.adjusted` (with fallback to `system.range.value`), plus melee-vs-ranged skill behavior, and warns if the target is out of reach. Weapon availability and range are advisory, not a line-of-sight decision.
+4. Click **Roll attack check** to open the **native StarWarsFFG roll builder** for that weapon skill and the estimated difficulty. A missing skill is reported instead of assuming a different skill. Existing automation from the system and other modules is left intact.
+
+**Base difficulty:** Engaged/Short = Easy (1 purple), Medium = Average (2), Long = Hard (3), Extreme = Daunting (4); melee checks use Average (2) and require Engaged. **Shooting at Engaged** may have additional weapon-specific penalties (the overlay warns; it does not assume a modifier). The GM retains authority over defense, cover, verticality, line of sight, environmental setbacks, and all narrative exceptions.
+
+**Distances are not official meters or grid units.** They are scene-specific approximate mappings to Genesys abstract range bands, measured between token **footprints** rather than token centers. Engaged can be determined narratively even if a token gap looks slightly larger. The movement preview (from v1.3.0) remains a *visual estimate* rather than actual maneuver enforcement; Long/Extreme movement costs and path terrain require GM decisions.
+
+## Recovery & Healing Manager
+
+**Disabled by default:** activate `recoveryEnabled` in module settings. Once enabled, the **Recovery & Healing** tool appears in *Token Controls* for all users, and in **Character Pilot**. Recovery settings are independent of the Range Bands switches.
+
+### Long Rest - unanimous party vote
+
+1. The GM opens Recovery & Healing and checks the **characters to recover**. The initial suggestion is based on players' assigned/owned character sheets; select exactly the desired party, not every NPC.
+2. The primary active GM clicks **Propose Long Rest**. A persistent rest voting panel appears for **each currently active non-GM player**, whether or not they have multiple characters. The voter list is snapshotted when the vote begins. Players who reconnect can still see their pending vote. The GM can see each player's readiness in the manager.
+3. Each player clicks **Yes, rest** or **No, continue**. Any No immediately declines the proposal. Without **all Yes**, **no healing and no world time advancement** occurs. The GM can also cancel an outstanding vote. If a player disconnects, the vote remains pending and can be cancelled/restarted by the GM.
+4. On unanimous Yes, **one primary GM** applies the night's rest to the GM's selected character sheets: subtract **1 from suffered Wounds** (minimum zero), set **suffered Strain to 0**, and then call `game.time.advance(28800)` (8 in-world hours). A chat summary is posted. The original thresholds, Active Effects (including session Obligations), Critical Injuries, and equipment stay unchanged.
+5. The vote outcome is saved in Foundry world settings. Every applied character stores the vote ID in a dedicated module flag to prevent the same vote from applying twice. If a document or world-time update fails, the operation stops in an **Error** state, shows diagnostic information, and does not silently retry. **GM should inspect actor values and the clock** before requesting another rest after a partial failure.
+
+Only active non-GM players are eligible to vote; GMs do not cast votes. The rest cannot be requested while combat is actively running. Disabling the feature hides its interface; it does not erase characters' stats.
+
+### Recover Strain after an encounter
+
+- Choose an owned character (GM may choose anyone). The player chooses **Cool** or **Discipline** by clicking one of two skill cards. Both cards preview the character's **actual native dice pool**, including skill modifiers. Then click **Open native roll** for a Simple (zero-difficulty) check. Players with suffered Strain are prompted automatically when the GM starts a new recovery encounter (including when a combat is deleted).
+- Read the net Successes on the result, enter that number, and click **Apply recovery**. Every Success removes **1 suffered Strain**. The amount cannot drop below zero.
+- **Once per character per encounter**. When a combat ends (Combat deleted), the primary GM advances the recovery encounter marker; for narrative/non-combat scenes, use the GM button **Start new recovery encounter**.
+
+### Medicine
+
+- GM chooses **healer** and **patient** or checks **Treat myself** to lock the patient to the healer. The difficulty is calculated from the patient's wounds: **1** if at or below half Wound Threshold, **2** above half, **3** if over threshold; **+2** for self-treatment and **+1** for missing tools. The final difficulty is **capped at 5**. The same cap applies to Critical Injury Medicine checks.
+- Click **Open native roll**, check the result and enter **net Successes** and **net Advantages**. Click **Apply Medicine results**: each Success heals 1 suffered Wound, each Advantage removes 1 suffered Strain. **Once per patient per encounter**.
+- **Critical Injury treatment** has a separate section below standard Medicine. Select a specific `criticalinjury` item on the patient, open a native Medicine check whose difficulty equals the item's `system.severity` (+2 self-treatment, +1 without tools), and enter net Successes. **1+ success** removes that one item; failure stores a last-attempt timestamp and blocks another Medicine treatment of **that same Critical Injury for seven in-world days**. An ordinary Long Rest does not remove Critical Injuries. The existing Critical Injury Manager still applies new injuries.
+
+**Why manual results?** The native StarWarsFFG dice builder remains the source of rolls, including talents and modifiers. The Recovery Manager intentionally does not assume chat messages belong to its check or read an unrelated roll automatically. The GM must check results before applying Medicine.
 
 ---
 

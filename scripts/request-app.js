@@ -1,3 +1,4 @@
+import { withLegacyScrollPreservation } from './scroll-persistence.js';
 const MODULE_ID = "genesys-ffg-options-enhancer";
 import { Lang } from "./i18n.js";
 import { getNextCheckStackCount } from "./next-check-effects.js";
@@ -13,7 +14,7 @@ const REQUEST_LIMITS = Object.freeze({
   setback: 20
 });
 
-export class RollRequestApp extends FormApplication {
+export class RollRequestApp extends withLegacyScrollPreservation(FormApplication) {
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       id: "grr-request-app",

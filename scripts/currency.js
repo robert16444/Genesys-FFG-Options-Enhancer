@@ -1,3 +1,4 @@
+import { withLegacyScrollPreservation } from './scroll-persistence.js';
 import './talent-fix.js';
 import { ownerDocumentOf } from './popout-compat.js';
 
@@ -92,7 +93,7 @@ export const GFOEi18n = {
 Hooks.once('init', () => { try { GFOEi18n.init(); } catch(e){ console.error(e);} });
 
 
-export class GFOEAddCoinsApp extends Application {
+export class GFOEAddCoinsApp extends withLegacyScrollPreservation(Application) {
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       id: "gfoe-add-coins",
@@ -126,7 +127,7 @@ export class GFOEAddCoinsApp extends Application {
   }
 }
 
-export class GFOERemoveCoinsApp extends Application {
+export class GFOERemoveCoinsApp extends withLegacyScrollPreservation(Application) {
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       id: "gfoe-remove-coins",
@@ -176,7 +177,7 @@ export class GFOERemoveCoinsApp extends Application {
   }
 }
 
-export class GFOEExchangeCoinsApp extends Application {
+export class GFOEExchangeCoinsApp extends withLegacyScrollPreservation(Application) {
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       id: "gfoe-exchange-coins",
@@ -214,7 +215,7 @@ export class GFOEExchangeCoinsApp extends Application {
   }
 }
 
-export class GFOESendCoinsApp extends Application {
+export class GFOESendCoinsApp extends withLegacyScrollPreservation(Application) {
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       id: "gfoe-send-coins",
@@ -267,7 +268,7 @@ export class GFOESendCoinsApp extends Application {
   }
 }
 
-export class GFOECurrencyApp extends Application {
+export class GFOECurrencyApp extends withLegacyScrollPreservation(Application) {
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       id: "gfoe-currency-app",

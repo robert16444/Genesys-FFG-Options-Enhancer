@@ -1,3 +1,5 @@
+import { withScrollPreservationV2 } from './scroll-persistence.js';
+import { offerWorldReload } from "./settings-reload.js";
 import { Lang } from "./i18n.js";
 import { isElementLike, ownerDocumentOf, registerPopOutDocumentInitializer } from "./popout-compat.js";
 import {
@@ -105,7 +107,7 @@ const COMBAT_OPTION_DEFINITIONS = Object.freeze([
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
-export class ResultSpenderConfig extends HandlebarsApplicationMixin(ApplicationV2) {
+export class ResultSpenderConfig extends HandlebarsApplicationMixin(withScrollPreservationV2(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-result-spender-config`,
     tag: "form",
@@ -202,9 +204,12 @@ export class ResultSpenderConfig extends HandlebarsApplicationMixin(ApplicationV
       return;
     }
 
-    await game.settings.set(MODULE_ID, CUSTOM_OPTIONS_SETTING, JSON.stringify(custom));
+    const next = JSON.stringify(custom);
+    const current = game.settings.get(MODULE_ID, CUSTOM_OPTIONS_SETTING);
+    if (next !== current) await game.settings.set(MODULE_ID, CUSTOM_OPTIONS_SETTING, next);
     ui.notifications?.info(Lang.t("resultSpender.settingsSaved"));
     await this.close();
+    if (next !== current) await offerWorldReload();
   }
 }
 
@@ -213,15 +218,9 @@ export function registerResultSpenderSettings() {
     name: game.i18n?.localize?.("settings.enableResultSpenderName") ?? "Enable Spend Results",
     hint: game.i18n?.localize?.("settings.enableResultSpenderHint") ?? "Adds interactive spending of Advantage, Threat, Triumph, and Despair to FFG roll chat messages.",
     scope: "world",
-    config: true,
+    config: true, requiresReload: true,
     type: Boolean,
-    default: true,
-    onChange: () => {
-      try {
-        if (game.user?.isGM && game.socket) game.socket.emit(`module.${MODULE_ID}`, { type: "reloadAll" });
-      } catch (_) {}
-      setTimeout(() => { try { window.location.reload(); } catch (_) {} }, 100);
-    }
+    default: true
   });
 
   game.settings.register(MODULE_ID, CUSTOM_OPTIONS_SETTING, {
