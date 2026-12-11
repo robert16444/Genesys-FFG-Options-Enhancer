@@ -1,3 +1,4 @@
+import { registerBackpackFeature } from "./backpack.js";
 import { GFOECurrency, GFOECurrencyApp, registerCurrencyUIHook, registerCurrencySocket, registerCurrencyAutoRefresh } from './currency.js';
 import { RollRequestApp } from "./request-app.js";
 import { Lang } from "./i18n.js";
@@ -36,6 +37,7 @@ function isFeatureEnabled(key, fallback = true) {
 }
 
 Hooks.once("init", () => {
+  try { registerBackpackFeature(); } catch (e) { console.error(MODULE_ID + " | backpack registration failed", e); }
   try { initializePopOutCompatibility(); } catch (e) { console.warn(`${MODULE_ID} | PopOut compatibility initialization failed`, e); }
   try { registerResultSpenderSettings(); } catch (e) { console.error(`${MODULE_ID} | result spender settings registration failed`, e); }
   try { registerWeaponAutomationSettings(); } catch (e) { console.error(`${MODULE_ID} | weapon automation settings registration failed`, e); }

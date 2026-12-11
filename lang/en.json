@@ -1190,5 +1190,59 @@
     "save": "Save configuration",
     "reloadHint": "After changing settings, you can reload the world for all players.",
     "saveError": "Could not save configuration"
+  },
+  "backpack": {
+    "slot": "Backpack / Bag",
+    "defaultName": "Backpack",
+    "emptySlot": "No backpack equipped",
+    "open": "Open backpack",
+    "pack": "Move to backpack",
+    "unpack": "Move to Equipment",
+    "removeBag": "Remove backpack",
+    "removeConfirm": "Remove this backpack? Everything inside returns to Equipment. No contents will be deleted.",
+    "oneBag": "A character can carry only one backpack or bag.",
+    "invalidActor": "Only personal characters can carry a backpack.",
+    "invalidItem": "Only weapons, armour and gear from this character can be packed.",
+    "notEditable": "Inventory is not editable right now.",
+    "unpackFirst": "Remove this item from the backpack before equipping or stowing it.",
+    "failed": "Backpack operation failed. See the console for details.",
+    "ownEnc": "Bag encumbrance",
+    "bonus": "Threshold bonus",
+    "price": "Price",
+    "rarity": "Rarity",
+    "contentsEnc": "Contents ENC",
+    "totalEnc": "Total ENC",
+    "contents": "Contents",
+    "items": "items",
+    "empty": "Your backpack is empty",
+    "dragHint": "Drag weapons, armour or gear here. Drag contents back onto Equipment, or use the arrow.",
+    "edit": "Open item sheet",
+    "description": "Description / Notes",
+    "unowned": "Give this backpack to a character to store equipment.",
+    "summaryHint": "Only selected weight contributes to automatic Encumbrance. The threshold bonus is always applied.",
+    "quantity": "Qty",
+    "enc": "ENC",
+    "name": "Name",
+    "type": "Type",
+    "owner": "Carried by",
+    "threshold": "Threshold",
+    "emptySlotDrop": "Drag a backpack or bag from the Items directory here.",
+    "gmSettings": "Encumbrance settings (GM only)",
+    "countOwn": "Count bag ENC",
+    "countContents": "Count contents ENC",
+    "encSettingsHint": "Uncheck either option to exclude that weight from the automatic character ENC calculation. The threshold bonus is unchanged.",
+    "effectiveEnc": "Counted ENC",
+    "ownExcluded": "Bag weight excluded from character ENC",
+    "moveFailed": "The item could not be moved. Its location was not changed. Check permissions or the console.",
+    "packed": "Item moved to backpack.",
+    "unpacked": "Item moved back to Equipment.",
+    "gmOnly": "Only the GM may change backpack Encumbrance settings."
+  },
+  "TYPES": {
+    "Item": {
+      "genesys-ffg-options-enhancer": {
+        "backpack": "Backpack / Bag"
+      }
+    }
   }
 }

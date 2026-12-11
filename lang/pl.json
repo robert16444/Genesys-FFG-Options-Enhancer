@@ -1189,5 +1189,59 @@
     "save": "Zapisz konfigurację",
     "reloadHint": "Po zapisaniu zmienionych opcji możesz przeładować świat dla wszystkich graczy.",
     "saveError": "Nie udało się zapisać konfiguracji"
+  },
+  "backpack": {
+    "slot": "Plecak / Torba",
+    "defaultName": "Plecak",
+    "emptySlot": "Brak plecaka",
+    "open": "Otwórz plecak",
+    "pack": "Przenieś do plecaka",
+    "unpack": "Przenieś do wyposażenia",
+    "removeBag": "Usuń plecak",
+    "removeConfirm": "Usunąć ten plecak? Cała zawartość wróci do wyposażenia. Żaden przedmiot nie zostanie usunięty.",
+    "oneBag": "Postać może nosić tylko jeden plecak lub torbę.",
+    "invalidActor": "Tylko postacie mogą nosić plecak.",
+    "invalidItem": "Do plecaka można włożyć tylko broń, pancerze i sprzęt tej postaci.",
+    "notEditable": "Wyposażenie nie jest teraz edytowalne.",
+    "unpackFirst": "Wyjmij przedmiot z plecaka przed założeniem lub odłożeniem go.",
+    "failed": "Operacja na plecaku nie powiodła się. Szczegóły w konsoli.",
+    "ownEnc": "ENC plecaka",
+    "bonus": "Premia do progu",
+    "price": "Cena",
+    "rarity": "Rzadkość",
+    "contentsEnc": "ENC zawartości",
+    "totalEnc": "Łączne ENC",
+    "contents": "Zawartość",
+    "items": "szt.",
+    "empty": "Plecak jest pusty",
+    "dragHint": "Przeciągnij tutaj broń, pancerze lub sprzęt. Przeciągnij zawartość z powrotem do wyposażenia albo użyj strzałki.",
+    "edit": "Otwórz kartę przedmiotu",
+    "description": "Opis / Notatki",
+    "unowned": "Przypisz plecak do postaci, aby przechowywać wyposażenie.",
+    "summaryHint": "Do automatycznego Encumbrance wliczają się wybrane wartości. Premia do progu pozostaje aktywna.",
+    "quantity": "Ilość",
+    "enc": "ENC",
+    "name": "Nazwa",
+    "type": "Typ",
+    "owner": "Nosi",
+    "threshold": "Próg",
+    "emptySlotDrop": "Przeciągnij plecak lub torbę z katalogu przedmiotów.",
+    "gmSettings": "Ustawienia Encumbrance (tylko MG)",
+    "countOwn": "Wliczaj ENC plecaka",
+    "countContents": "Wliczaj ENC zawartości",
+    "encSettingsHint": "Odznacz opcję, aby wyłączyć dane obciążenie z automatycznego liczenia ENC postaci. Premia do progu pozostaje bez zmian.",
+    "effectiveEnc": "Wliczane ENC",
+    "ownExcluded": "Ciężar plecaka nie jest wliczany do ENC postaci",
+    "moveFailed": "Nie udało się przenieść przedmiotu. Lokalizacja nie została zmieniona. Sprawdź uprawnienia lub konsolę.",
+    "packed": "Przedmiot przeniesiony do plecaka.",
+    "unpacked": "Przedmiot przeniesiony do wyposażenia.",
+    "gmOnly": "Tylko MG może zmieniać ustawienia Encumbrance plecaka."
+  },
+  "TYPES": {
+    "Item": {
+      "genesys-ffg-options-enhancer": {
+        "backpack": "Plecak / Torba"
+      }
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { isPacked, BACKPACK_TYPE } from "./backpack-rules.js";
 import { withScrollPreservationV2 } from './scroll-persistence.js';
 import { Lang } from "./i18n.js";
 import { applyStackableNextCheckEffect } from "./next-check-effects.js";
@@ -562,7 +563,7 @@ function itemQuantity(item) {
 }
 
 function isWeapon(item) {
-  return String(item?.type ?? "").toLowerCase() === "weapon";
+  return String(item?.type ?? "").toLowerCase() === "weapon" && !isPacked(item);
 }
 
 function weaponEquippedState(item) {
@@ -602,7 +603,7 @@ function usableItems(actor) {
   const excluded = new Set(["talent", "specialization", "species", "career", "signatureability", "forcepower", "ability", "criticalinjury", "criticaldamage"]);
   return Array.from(actor?.items ?? []).filter(item => {
     const type = String(item?.type ?? "").toLowerCase();
-    if (excluded.has(type) || isWeapon(item)) return false;
+    if (excluded.has(type) || type === BACKPACK_TYPE || isPacked(item) || isWeapon(item)) return false;
     return itemQuantity(item) > 0;
   }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
 }

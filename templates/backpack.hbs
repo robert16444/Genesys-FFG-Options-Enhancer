@@ -1,0 +1,58 @@
+<form class="{{cssClass}} gfoe-bag-form" autocomplete="off">
+  <header class="gfoe-bag-header">
+    <img class="gfoe-bag-portrait" src="{{bag.img}}" data-edit="img" title="{{bag.name}}" alt="">
+    <div class="gfoe-bag-heading">
+      <div class="gfoe-bag-eyebrow"><i class="fas fa-briefcase"></i> {{#if owned}}{{labels.owner}}: {{actorName}}{{else}}{{labels.unowned}}{{/if}}</div>
+      <input class="gfoe-bag-name" name="name" value="{{bag.name}}" type="text" {{#unless canEdit}}disabled{{/unless}} aria-label="{{labels.name}}">
+      <div class="gfoe-bag-properties">
+        <label><span>{{labels.ownEnc}}</span><input type="number" name="system.encumbrance.value" value="{{bag.system.encumbrance.value}}" min="0" step="1" data-dtype="Number" {{#unless canEdit}}disabled{{/unless}}></label>
+        <label><span>{{labels.bonus}}</span><input type="number" name="system.thresholdBonus" value="{{bag.system.thresholdBonus}}" min="0" step="1" data-dtype="Number" {{#unless canEdit}}disabled{{/unless}}></label>
+        <label><span>{{labels.price}}</span><input type="number" name="system.price.value" value="{{bag.system.price.value}}" min="0" step="1" data-dtype="Number" {{#unless canEdit}}disabled{{/unless}}></label>
+        <label><span>{{labels.rarity}}</span><input type="number" name="system.rarity.value" value="{{bag.system.rarity.value}}" min="0" step="1" data-dtype="Number" {{#unless canEdit}}disabled{{/unless}}></label>
+      </div>
+    </div>
+  </header>
+  <div class="gfoe-bag-totals">
+    <div><span>{{labels.contentsEnc}}</span><strong>{{summary.contents}}</strong></div>
+    <div><span>{{labels.ownEnc}}</span><strong>{{summary.own}}</strong></div>
+    <div><span>{{labels.effectiveEnc}}</span><strong>{{summary.total}}</strong></div>
+    <div class="gfoe-bag-bonus"><span>{{labels.bonus}}</span><strong>+{{summary.bonus}}</strong></div>
+  </div>
+  <section class="gfoe-bag-enc-settings">
+    <div class="gfoe-bag-enc-title"><i class="fas fa-shield-alt"></i> {{labels.gmSettings}}</div>
+    <div class="gfoe-bag-enc-options">
+      <label><input type="checkbox" name="system.countOwnEncumbrance" data-dtype="Boolean" {{#if summary.countOwn}}checked{{/if}} {{#unless canConfigure}}disabled{{/unless}}> {{labels.countOwn}}</label>
+      <label><input type="checkbox" name="system.countContentsEncumbrance" data-dtype="Boolean" {{#if summary.countContents}}checked{{/if}} {{#unless canConfigure}}disabled{{/unless}}> {{labels.countContents}}</label>
+    </div>
+    <small>{{labels.encSettingsHint}}</small>
+  </section>
+  <p class="gfoe-bag-hint"><i class="fas fa-info-circle"></i> {{labels.summaryHint}}{{#if owned}} <strong>{{labels.threshold}}: {{threshold}}</strong>.{{/if}}</p>
+  <section class="gfoe-bag-content">
+    <div class="gfoe-bag-section-title"><span><i class="fas fa-box-open"></i> {{labels.contents}}</span><span>{{summary.quantity}} {{labels.items}}</span></div>
+    {{#if owned}}
+      {{#if rows.length}}
+      <div class="gfoe-bag-list-header"><span>{{labels.name}}</span><span>{{labels.quantity}}</span><span>{{labels.enc}}</span><span></span></div>
+      {{#each rows}}
+      <div class="gfoe-bag-content-row" data-item-id="{{id}}" {{#if ../canEdit}}draggable="true"{{/if}}>
+        <div class="gfoe-bag-item-info">
+          <img src="{{img}}" alt="">
+          <button type="button" class="gfoe-bag-item-name" data-bag-action="edit" title="{{../labels.edit}}"><strong>{{name}}</strong><small>{{type}}</small></button>
+        </div>
+        <span>{{qty}}</span><span>{{enc}}</span>
+        <div class="gfoe-bag-row-controls">
+          {{#if ../canEdit}}<button type="button" class="gfoe-bag-icon" data-bag-action="unpack" title="{{../labels.unpack}}" aria-label="{{../labels.unpack}}"><i class="fas fa-arrow-right-from-bracket"></i></button>{{/if}}
+        </div>
+      </div>
+      {{/each}}
+      {{else}}
+      <div class="gfoe-bag-empty"><i class="fas fa-box-open"></i><strong>{{labels.empty}}</strong></div>
+      {{/if}}
+      {{#if canEdit}}<div class="gfoe-bag-drop"><i class="fas fa-down-long"></i> {{labels.dragHint}}</div>{{/if}}
+    {{else}}
+      <div class="gfoe-bag-empty"><i class="fas fa-user"></i><strong>{{labels.unowned}}</strong></div>
+    {{/if}}
+  </section>
+  <details class="gfoe-bag-description"><summary>{{labels.description}}</summary>
+    <textarea name="system.description" rows="4" {{#unless canEdit}}disabled{{/unless}}>{{bag.system.description}}</textarea>
+  </details>
+</form>
