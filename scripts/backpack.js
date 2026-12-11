@@ -1,8 +1,10 @@
 import { Lang } from "./i18n.js";
 import {
   MODULE_ID, BACKPACK_TYPE, PERSONAL_ACTORS, PACKABLE_TYPES, backpackFor, containerId,
-  isPacked, backpackSummary, itemQuantity, itemEncumbrance, relocationUpdate, nonnegative, excludedEncumbrance
+  isPacked, backpackSummary, itemQuantity, itemEncumbrance, relocationUpdate, nonnegative, excludedEncumbrance, inventoryMoveLocks, inventoryLockKey, parseMoveQuantity, matchesBagSearch
 } from "./backpack-rules.js";
+
+import { isItemTransferEnabled, onSendItemClicked, canStackItems } from "./item-transfer.js";
 
 const PATH = "modules/" + MODULE_ID;
 const LEGACY_ICON = PATH + "/images/backpack.svg";
@@ -12,11 +14,11 @@ let ICON = NATIVE_ICON;
 const legacyIcon = item => item?.type === BACKPACK_TYPE && item.img === LEGACY_ICON;
 const defaultIcon = img => !img || img === LEGACY_ICON || img === FALLBACK_ICON || img === "icons/svg/mystery-man.svg";
 const MOVE_MIME = "application/x-gfoe-backpack";
-const busy = new Set();
+
 const creating = new Set();
 const mounted = new WeakSet();
 const wrapped = Symbol("gfoeBackpack");
-const t = key => Lang.t("backpack." + key);
+const t = (key, data) => Lang.t("backpack." + key, data);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const actorOf = doc => doc?.actor ?? doc?.parent;
 const rootOf = html => html?.nodeType === 1 ? html : html?.[0];
@@ -44,29 +46,170 @@ function refreshInventory(actor, app = null) {
   for (const sheet of sheets) if (sheet?.rendered) sheet.render(false);
 }
 
-async function relocate(actor, item, bag = null, app = null) {
-  if (!editable(actor)) return warn("notEditable");
-  const live = actor.items.get(item?.id);
-  if (!live || !PACKABLE_TYPES.has(live.type) || (bag && !actor.items.has(bag.id))) return warn("invalidItem");
-  const update = relocationUpdate(live, bag);
-  if (!update) return warn("invalidItem");
-  const targetId = bag?.id ?? null;
-  if (containerId(live) === targetId) {
-    refreshInventory(actor, app);
-    return;
-  }
-  if (busy.has(live.uuid)) return;
-  busy.add(live.uuid);
+async function chooseQuantity(item, available, bag) {
+  const DialogV2 = foundry.applications?.api?.DialogV2;
+  if (!DialogV2) throw new Error("Foundry DialogV2 API is unavailable.");
+  return await DialogV2.wait({
+    window:{title:t(bag ? "pack" : "unpack"),icon:"fas fa-briefcase"},
+    position:{width:360,height:"auto"}, modal:true, rejectClose:false,
+    content:`<p><strong>${esc(item.name)}</strong></p>
+      <div class="form-group">
+        <label>${esc(t("moveQuantity"))}</label>
+        <div class="gfoe-bag-quantity-stepper">
+          <button type="button" data-bag-qty="down" title="${esc(Lang.t("itemTransfer.decreaseQuantity"))}" aria-label="${esc(Lang.t("itemTransfer.decreaseQuantity"))}"><i class="fas fa-chevron-down"></i></button>
+          <output data-bag-qty-display aria-live="polite">1</output>
+          <input type="hidden" name="bagQuantity" value="1">
+          <button type="button" data-bag-qty="up" title="${esc(Lang.t("itemTransfer.increaseQuantity"))}" aria-label="${esc(Lang.t("itemTransfer.increaseQuantity"))}"><i class="fas fa-chevron-up"></i></button>
+          <button type="button" data-bag-qty="max" title="${esc(t("maxQuantity"))}">MAX</button>
+        </div>
+      </div>
+      <p class="notes">${esc(t("moveAvailable",{quantity:available}))}</p>`,
+    buttons:[
+      {action:"move",label:t(bag ? "pack" : "unpack"),default:true,callback:(_event,button)=>button.form?.elements?.bagQuantity?.value},
+      {action:"cancel",label:Lang.t("common.cancel"),callback:()=>null}
+    ],
+    render:(_event,app)=>{
+      const root=app.element;
+      const input=root?.querySelector('input[name="bagQuantity"]');
+      const display=root?.querySelector("[data-bag-qty-display]");
+      const down=root?.querySelector('[data-bag-qty="down"]');
+      const up=root?.querySelector('[data-bag-qty="up"]');
+      const max=root?.querySelector('[data-bag-qty="max"]');
+      if (!input || !display || !down || !up || !max) return;
+      const setQuantity=value=>{
+        const next=Math.max(1,Math.min(available,value));
+        input.value=String(next);
+        display.textContent=String(next);
+        down.disabled=next===1;
+        up.disabled=max.disabled=next===available;
+      };
+      for (const [control,change] of [[down,n=>n-1],[up,n=>n+1],[max,()=>available]]) {
+        control.addEventListener("click",event=>{
+          event.preventDefault();
+          setQuantity(change(parseMoveQuantity(input.value,available)??1));
+        });
+      }
+      setQuantity(parseMoveQuantity(input.value,available)??1);
+    }
+  });
+}
+
+function stock(item) {
+  return item ? Number(item.system?.quantity?.value ?? 1) : NaN;
+}
+
+function stackTarget(actor, source, targetId, update) {
+  const projected = source.toObject();
+  foundry.utils.mergeObject(projected, foundry.utils.expandObject(update), {inplace:true});
+  const candidates = Array.from(actor.items).filter(other =>
+    other.id !== source.id && PACKABLE_TYPES.has(other.type) &&
+    (targetId ? containerId(other) === targetId : !isPacked(other)) &&
+    Number.isSafeInteger(stock(other)) && stock(other) >= 0 &&
+    canStackItems(projected, other));
+  return candidates.find(other => !inventoryMoveLocks.has(inventoryLockKey(actor, other))) ?? (candidates.length ? false : null);
+}
+
+async function mergeIntoStack(actor, source, destination, quantity, available) {
+  const destinationStock=stock(destination);
+  const next=destinationStock+quantity;
+  if (!Number.isSafeInteger(next)) return false;
+  const destinationKey=inventoryLockKey(actor,destination);
+  if (inventoryMoveLocks.has(destinationKey)) return false;
+  inventoryMoveLocks.add(destinationKey);
+  const sourceExpected=available-quantity;
+  const sourceDone=()=>sourceExpected===0 ? !actor.items.has(source.id) : stock(actor.items.get(source.id))===sourceExpected;
   try {
-    await actor.updateEmbeddedDocuments("Item", [{_id:live.id, ...update}]);
-    const updated = actor.items.get(live.id);
-    if (!updated || containerId(updated) !== targetId) {
-      console.warn(MODULE_ID + " | Backpack relocation was not persisted", {actor:actor.uuid, item:live.id, target:targetId});
-      return warn("moveFailed");
+    try {
+      await actor.updateEmbeddedDocuments("Item", [{_id:destination.id,"system.quantity.value":next}]);
+      if (stock(actor.items.get(destination.id))!==next) throw new Error("Destination quantity did not persist");
+      if (stock(actor.items.get(source.id))!==available) throw new Error("Source stack changed during merge");
+      if (sourceExpected===0) await actor.deleteEmbeddedDocuments("Item",[source.id]);
+      else await actor.updateEmbeddedDocuments("Item", [{_id:source.id,"system.quantity.value":sourceExpected}]);
+      if (!sourceDone()) throw new Error("Source quantity did not persist");
+      return true;
+    } catch (error) {
+      if (sourceDone() && stock(actor.items.get(destination.id))===next) return true;
+      if (stock(actor.items.get(destination.id))===next) {
+        if (stock(actor.items.get(source.id))!==available) throw new Error("Source changed during merge rollback", {cause:error});
+        await actor.updateEmbeddedDocuments("Item", [{_id:destination.id,"system.quantity.value":destinationStock}]);
+        if (stock(actor.items.get(destination.id))!==destinationStock) throw new Error("Could not roll back destination stack", {cause:error});
+      } else if (stock(actor.items.get(destination.id))!==destinationStock) {
+        throw new Error("Destination changed during merge rollback", {cause:error});
+      }
+      console.warn(MODULE_ID+" | Backpack merge rolled back",error);
+      return false;
+    }
+  } finally {inventoryMoveLocks.delete(destinationKey);}
+}
+
+async function relocate(actor, item, bag = null, app = null, choose = false) {
+  if (!editable(actor)) return warn("notEditable");
+  let live = actor.items.get(item?.id);
+  if (!live || !PACKABLE_TYPES.has(live.type) || (bag && !actor.items.has(bag.id))) return warn("invalidItem");
+  const targetId = bag?.id ?? null;
+  const sourceId = containerId(live);
+  if (sourceId === targetId) { refreshInventory(actor, app); return; }
+  const lockKey = inventoryLockKey(actor, live);
+  if (inventoryMoveLocks.has(lockKey)) return warn("moveBusy");
+  inventoryMoveLocks.add(lockKey);
+  try {
+    let available = Number(live.system?.quantity?.value ?? 1);
+    if (!Number.isSafeInteger(available) || available < 1) return warn("invalidQuantity");
+    let quantity = available;
+    if (choose && available > 1) {
+      const result = await chooseQuantity(live, available, bag);
+      if (result == null || result === "cancel") return;
+      quantity = parseMoveQuantity(result, available);
+      if (!quantity) return warn("invalidQuantity");
+    }
+    live = actor.items.get(item.id);
+    if (!editable(actor) || !live || containerId(live) !== sourceId) return warn("moveFailed");
+    available = Number(live.system?.quantity?.value ?? 1);
+    if (!choose) quantity = available;
+    if (!Number.isSafeInteger(available) || !parseMoveQuantity(quantity, available)) return warn("invalidQuantity");
+    const update = relocationUpdate(live, bag ? actor.items.get(targetId) : null);
+    if (!update || (bag && backpackFor(actor)?.id !== targetId)) return warn("invalidItem");
+    const destination=stackTarget(actor,live,targetId,update);
+    if (destination===false) return warn("moveBusy");
+    if (destination) {
+      if (!await mergeIntoStack(actor,live,destination,quantity,available)) {
+        refreshInventory(actor,app);
+        return warn("moveFailed");
+      }
+    } else if (quantity === available) {
+      await actor.updateEmbeddedDocuments("Item", [{_id:live.id, ...update}]);
+      if (containerId(actor.items.get(live.id)) !== targetId || !actor.items.has(live.id)) return warn("moveFailed");
+    } else {
+      const copy = live.toObject();
+      delete copy._id;
+      delete copy._stats;
+      delete copy.folder;
+      foundry.utils.mergeObject(copy, foundry.utils.expandObject({...update,"system.quantity.value":quantity}), {inplace:true});
+      const created = await actor.createEmbeddedDocuments("Item", [copy]);
+      const split = created?.[0];
+      if (!split) return warn("moveFailed");
+      try {
+        if (containerId(split) !== targetId || itemQuantity(split) !== quantity) throw new Error("Split item was not created in the requested location");
+        const current = actor.items.get(live.id);
+        if (!current || itemQuantity(current) !== available || containerId(current) !== sourceId) throw new Error("Source stack changed during split");
+        await actor.updateEmbeddedDocuments("Item", [{_id:live.id,"system.quantity.value":available-quantity}]);
+        if (itemQuantity(actor.items.get(live.id)) !== available-quantity || !actor.items.has(live.id)) throw new Error("Source quantity did not persist");
+      } catch (error) {
+        const current = actor.items.get(live.id);
+        if (current && itemQuantity(current) === available-quantity && containerId(current) === sourceId) {
+          await actor.updateEmbeddedDocuments("Item", [{_id:live.id,"system.quantity.value":available}]);
+          if (itemQuantity(actor.items.get(live.id)) !== available) throw new Error("Could not restore source stack");
+        }
+        await actor.deleteEmbeddedDocuments("Item", [split.id]);
+        if (actor.items.has(split.id)) throw new Error("Could not roll back split item");
+        console.warn(MODULE_ID + " | Backpack split rolled back", error);
+        refreshInventory(actor, app);
+        return warn("moveFailed");
+      }
     }
     refreshInventory(actor, app);
     ui.notifications?.info?.(t(bag ? "packed" : "unpacked"));
-  } finally { busy.delete(live.uuid); }
+  } finally { inventoryMoveLocks.delete(lockKey); }
 }
 
 function updateOpenBag(actor, except = null) {
@@ -124,7 +267,7 @@ function mountActorSheet(app, html) {
       if (action === "pack") {
         if (!current) return warn("emptySlot");
         const item = actor.items.get(control.dataset.bagItemId || control.closest("[data-item-id]")?.dataset.itemId);
-        await relocate(actor, item, current, app);
+        await relocate(actor, item, current, app, true);
       } else if (action === "remove" && current) {
         const DialogV2 = foundry.applications?.api?.DialogV2;
         const yes = DialogV2 ? await DialogV2.confirm({window:{title:t("removeBag")}, content:"<p>"+esc(t("removeConfirm"))+"</p>", modal:true, rejectClose:false}) :
@@ -219,8 +362,6 @@ function patchActor() {
 }
 
 async function migrateLegacyBackpackIcons() {
-  // Prefer a real core backpack illustration; fall back to the core item bag SVG
-  // if an older installation is missing the WebP.
   if (typeof Image !== "undefined") {
     const available = await new Promise(resolve => {
       const probe = new Image();
@@ -358,9 +499,11 @@ export function registerBackpackFeature() {
       const bag = this.item ?? this.object;
       const actor = actorOf(bag);
       const summary = backpackSummary(bag);
-      const labels = Object.fromEntries(["ownEnc","bonus","price","rarity","contentsEnc","totalEnc","contents","items","empty","dragHint","unpack","edit","description","unowned","summaryHint","quantity","enc","name","type","owner","threshold","notEditable","gmSettings","countOwn","countContents","encSettingsHint","effectiveEnc","ownExcluded"].map(k => [k,t(k)]));
+      const labels = Object.fromEntries(["ownEnc","bonus","price","rarity","contentsEnc","totalEnc","contents","items","empty","dragHint","unpack","edit","description","unowned","summaryHint","quantity","enc","name","type","owner","threshold","notEditable","gmSettings","countOwn","countContents","encSettingsHint","effectiveEnc","ownExcluded","search","noMatches","send"].map(k => [k,t(k)]));
       return {...data, bag:{...bag.toObject(), img:legacyIcon(bag) ? ICON : bag.img || ICON}, labels, summary, owned:!!(actor?.documentName === "Actor"),
         canEdit: !!bag.isOwner && (!actor || editable(actor)) && this.isEditable,
+        searchQuery:this._gfoeSearch ?? "",
+        canSend: actor?.documentName === "Actor" && !actor.isToken && editable(actor) && this.isEditable && isItemTransferEnabled(),
         canConfigure: !!game.user?.isGM && !!bag.isOwner && (!actor || editable(actor)) && this.isEditable,
         rows:summary.items.map(i => ({id:i.id, img:i.img, name:i.name, type:typeLabel(i), qty:itemQuantity(i), enc:itemEncumbrance(i)})),
         actorName:actor?.name ?? "", threshold:actor?.system?.stats?.encumbrance?.max ?? ""};
@@ -385,6 +528,24 @@ export function registerBackpackFeature() {
       const actor = actorOf(bag);
       if (!root) return;
       const canMove = actor?.documentName === "Actor" && editable(actor) && this.isEditable;
+      const search = root.querySelector("[data-bag-search]");
+      if (search) {
+        const filter = () => {
+          this._gfoeSearch = search.value;
+          let matches = 0;
+          const rows = root.querySelectorAll(".gfoe-bag-content-row");
+          for (const row of rows) {
+            row.hidden = !matchesBagSearch(row.dataset.searchName, row.dataset.searchType, search.value);
+            if (!row.hidden) matches++;
+          }
+          const empty = root.querySelector("[data-bag-no-matches]");
+          if (empty) empty.hidden = !rows.length || matches > 0;
+        };
+        search.addEventListener("input", filter);
+        root.addEventListener("change", event => { if (event.target === search) event.stopImmediatePropagation(); }, true);
+        search.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); event.stopPropagation(); } });
+        filter();
+      }
       root.addEventListener("click", event => {
         const target = event.target.closest?.("[data-bag-action]");
         if (!target) return;
@@ -392,7 +553,8 @@ export function registerBackpackFeature() {
         const item = actor?.items?.get(target.closest("[data-item-id]")?.dataset.itemId);
         if (!item || !isPacked(item)) return;
         if (target.dataset.bagAction === "edit") return item.sheet?.render(true);
-        if (target.dataset.bagAction === "unpack" && canMove) safe(() => relocate(actor, item, null, this));
+        if (target.dataset.bagAction === "unpack" && canMove) safe(() => relocate(actor, item, null, this, true));
+        if (target.dataset.bagAction === "send" && canMove && !actor.isToken && isItemTransferEnabled()) safe(() => onSendItemClicked(actor, item.id, target));
       }, true);
       if (!canMove) return;
       root.addEventListener("dragstart", event => {

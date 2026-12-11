@@ -30,20 +30,23 @@
   <section class="gfoe-bag-content">
     <div class="gfoe-bag-section-title"><span><i class="fas fa-box-open"></i> {{labels.contents}}</span><span>{{summary.quantity}} {{labels.items}}</span></div>
     {{#if owned}}
+      <div class="gfoe-bag-search"><i class="fas fa-search" aria-hidden="true"></i><input type="search" data-bag-search value="{{searchQuery}}" placeholder="{{labels.search}}" aria-label="{{labels.search}}"></div>
       {{#if rows.length}}
       <div class="gfoe-bag-list-header"><span>{{labels.name}}</span><span>{{labels.quantity}}</span><span>{{labels.enc}}</span><span></span></div>
       {{#each rows}}
-      <div class="gfoe-bag-content-row" data-item-id="{{id}}" {{#if ../canEdit}}draggable="true"{{/if}}>
+      <div class="gfoe-bag-content-row" data-item-id="{{id}}" data-search-name="{{name}}" data-search-type="{{type}}" {{#if ../canEdit}}draggable="true"{{/if}}>
         <div class="gfoe-bag-item-info">
           <img src="{{img}}" alt="">
           <button type="button" class="gfoe-bag-item-name" data-bag-action="edit" title="{{../labels.edit}}"><strong>{{name}}</strong><small>{{type}}</small></button>
         </div>
         <span>{{qty}}</span><span>{{enc}}</span>
         <div class="gfoe-bag-row-controls">
+          {{#if ../canSend}}<button type="button" class="gfoe-bag-icon" data-bag-action="send" title="{{../labels.send}}" aria-label="{{../labels.send}}"><i class="fas fa-paper-plane"></i></button>{{/if}}
           {{#if ../canEdit}}<button type="button" class="gfoe-bag-icon" data-bag-action="unpack" title="{{../labels.unpack}}" aria-label="{{../labels.unpack}}"><i class="fas fa-arrow-right-from-bracket"></i></button>{{/if}}
         </div>
       </div>
       {{/each}}
+      <div class="gfoe-bag-empty" data-bag-no-matches hidden><i class="fas fa-search"></i><strong>{{labels.noMatches}}</strong></div>
       {{else}}
       <div class="gfoe-bag-empty"><i class="fas fa-box-open"></i><strong>{{labels.empty}}</strong></div>
       {{/if}}

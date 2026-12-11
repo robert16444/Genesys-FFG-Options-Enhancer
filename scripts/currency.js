@@ -1,6 +1,6 @@
 import { withLegacyScrollPreservation } from './scroll-persistence.js';
 import './talent-fix.js';
-import { ownerDocumentOf } from './popout-compat.js';
+import { ownerDocumentOf, unwrapElement } from './popout-compat.js';
 
 // Currency Manager for Genesys FFG Options Enhancer
 const MODID = "genesys-ffg-options-enhancer";
@@ -703,46 +703,68 @@ static async removeCoinsSpecific(actor, delta) {
 
 }
 
-// Hook to add the currency button to the Items (Gear) section on character sheets
-export function registerCurrencyUIHook() {
+const CURRENCY_ACTOR_TYPES = new Set(["character", "rival", "nemesis", "minion"]);
+const currencyButtonActors = new WeakMap();
+let currencyUIRegistered = false;
+
+function mountCurrencyButton(app, html) {
   if (!isCurrencyEnabled()) return;
-  Hooks.on("renderActorSheet", (app, html, data) => {
-    if (!isCurrencyEnabled()) return;
-    try {
-      const actor = app.actor;
-      if (!actor || actor.type !== "character") return;
+  try {
+    const actor = app?.actor ?? app?.document ?? app?.object;
+    if (!CURRENCY_ACTOR_TYPES.has(actor?.type)) return;
+    const root = unwrapElement(html) ?? unwrapElement(app);
+    if (!root) return;
+    const equipment = root.matches?.('.tab[data-tab="items"], .tab[data-tab="equipment"]')
+      ? root
+      : root.querySelector('.tab[data-tab="items"], .tab[data-tab="equipment"]');
+    if (!equipment) return;
 
-      // Only on the Items tab content:
-      const tab = html.find(".tab.items");
-      if (!tab.length) return;
+    const addGear = equipment.querySelector(".items-header .item-add.gear");
+    const header = addGear?.closest(".items-header") ??
+      Array.from(equipment.querySelectorAll(".items-header .header-name"))
+        .find(node => node.textContent?.trim() === game.i18n.localize("SWFFG.ItemsGear"))
+        ?.closest(".items-header");
+    if (!header) return;
 
-      // Find the Gear section header (with SWFFG.ItemsGear) and place a button there
-      const headerEl = tab.find(".items-header .header-name").filter((i,e)=>{
-        return e?.innerText?.trim() === game.i18n.localize("SWFFG.ItemsGear");
-      }).closest(".items-header");
-
-      if (!headerEl.length) return;
-
-      // Avoid duplicate
-      if (headerEl.find(".gfoe-currency-btn").length) return;
-
-      const headerNode = headerEl[0];
-      const btn = ownerDocumentOf(headerNode).createElement("div");
-      btn.className = "gfoe-currency-btn";
-      btn.title = game.i18n.localize("GFOE.OpenCurrency");
-      btn.innerHTML = '<i class="fa-solid fa-coins"></i>';
-      Object.assign(btn.style, { cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", marginLeft: "6px" });
-      headerNode.appendChild(btn);
-
-      btn.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        const currencyApp = new GFOECurrencyApp(actor, {});
-        currencyApp.render(true);
-      });
-    } catch (e) {
-      console.error("GFOE currency hook error:", e);
+    let button = header.querySelector(".gfoe-currency-btn");
+    if (!button) {
+      button = ownerDocumentOf(header).createElement("div");
+      button.setAttribute("role", "button");
+      button.tabIndex = 0;
+      button.className = "gfoe-currency-btn";
+      button.title = game.i18n.localize("GFOE.OpenCurrency");
+      button.setAttribute("aria-label", button.title);
+      button.innerHTML = '<i class="fa-solid fa-coins" aria-hidden="true"></i>';
+      header.appendChild(button);
     }
-  });
+    const alreadyBound = currencyButtonActors.has(button);
+    currencyButtonActors.set(button, actor);
+    if (alreadyBound) return;
+    const openPouch = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!isCurrencyEnabled()) return;
+      const currentActor = currencyButtonActors.get(button);
+      if (currentActor) new GFOECurrencyApp(currentActor, {}).render(true);
+    };
+    button.addEventListener("click", openPouch);
+    button.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") openPouch(event);
+    });
+  } catch (error) {
+    console.error("GFOE currency hook error:", error);
+  }
+}
+
+export function registerCurrencyUIHook() {
+  if (!isCurrencyEnabled() || currencyUIRegistered) return;
+  currencyUIRegistered = true;
+  for (const hook of [
+    "renderActorSheet", "renderActorSheetV2",
+    "renderActorSheetFFG", "renderActorSheetFFGV2",
+    "renderAdversarySheetFFG", "renderAdversarySheetFFGV2",
+    "Popout:loaded"
+  ]) Hooks.on(hook, mountCurrencyButton);
 }
 
 

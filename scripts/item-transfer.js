@@ -1,5 +1,6 @@
 
 const MODULE_ID = "genesys-ffg-options-enhancer";
+import { clearBackpackLocation, isPacked, inventoryMoveLocks, inventoryLockKey } from "./backpack-rules.js";
 import { Lang } from "./i18n.js";
 import { isElementLike, ownerWindowOf, registerPopOutDocumentInitializer } from "./popout-compat.js";
 function __t(key, data){ try { return Lang?.t?.(key, data) ?? key; } catch(e){ return key; } }
@@ -13,7 +14,7 @@ function __t(key, data){ try { return Lang?.t?.(key, data) ?? key; } catch(e){ r
 
 function dbg(...args) { console.log(`${MODULE_ID} | item-transfer |`, ...args); }
 
-function isItemTransferEnabled() {
+export function isItemTransferEnabled() {
   try {
     return game.settings.get(MODULE_ID, "enableItemSend");
   } catch (_) {
@@ -40,7 +41,7 @@ const lastRCItemInfoByDocument = new WeakMap(); // Document -> {actorId, itemId}
 const contextMenuDocuments = new WeakSet();
 const contextMenuObservers = new WeakMap();
 const pendingTransfers = new Map();
-const transfersInProgress = new Set();
+
 const recipientCommitResults = new Map();
 const OFFER_LIFETIME_MS = 10 * 60 * 1000;
 const COMMIT_TIMEOUT_MS = 15000;
@@ -58,7 +59,17 @@ function parseTransferQuantity(raw) {
 }
 
 function itemStackSignature(item) {
-  const raw = item?.toObject?.() ?? item ?? {};
+  const raw = clearBackpackLocation(foundry.utils.deepClone(item?.toObject?.() ?? item ?? {}));
+  const systemFlags = raw.flags?.starwarsffg;
+  if (systemFlags) {
+    for (const key of ["ffgUuid", "ffgTempId", "ffgIsOwned", "isCompendium", "loaded"]) delete systemFlags[key];
+    if (!Object.keys(systemFlags).length) delete raw.flags.starwarsffg;
+  }
+  if (raw.flags?.core) {
+    delete raw.flags.core.sourceId;
+    if (!Object.keys(raw.flags.core).length) delete raw.flags.core;
+  }
+  if (raw.flags && !Object.keys(raw.flags).length) delete raw.flags;
 
   const normalize = (value, path = []) => {
     if (Array.isArray(value)) return value.map((entry, index) => normalize(entry, [...path, String(index)]));
@@ -94,7 +105,7 @@ function itemStackSignature(item) {
   return JSON.stringify(normalize(raw));
 }
 
-function canStackItems(sourceItem, targetItem) {
+export function canStackItems(sourceItem, targetItem) {
   if (!sourceItem || !targetItem) return false;
   if (sourceItem.name !== targetItem.name) return false; // case-sensitive by design
   return itemStackSignature(sourceItem) === itemStackSignature(targetItem);
@@ -381,9 +392,10 @@ function copyTextStyle(source, target, { importantColor = false } = {}) {
   }
 }
 
-async function onSendItemClicked(fromActor, itemId, sourceElement = null) {
+export async function onSendItemClicked(fromActor, itemId, sourceElement = null) {
   if (!isItemTransferEnabled()) return ui.notifications?.warn?.(__t("itemTransfer.disabled") || "Item transfer is disabled.");
   try {
+    if (!fromActor?.isOwner || fromActor.isToken) return ui.notifications.warn(__t("itemTransfer.senderNoPermission"));
     const item = fromActor.items.get(itemId);
     if (!item) return ui.notifications.warn(__t("itemTransfer.itemNotFound"));
     if (!isAllowedItem(item)) return ui.notifications.warn(__t("itemTransfer.onlyAllowed"));
@@ -665,16 +677,17 @@ async function handleResponseToSender(payload) {
     return;
   }
 
-  const lockKey = `${fromActor.id}:${item.id}`;
-  if (transfersInProgress.has(lockKey)) {
+  const lockKey = inventoryLockKey(fromActor, item);
+  if (inventoryMoveLocks.has(lockKey)) {
     pendingTransfers.delete(req.requestId);
     ui.notifications?.warn?.(__t("itemTransfer.busy"));
     return;
   }
-  transfersInProgress.add(lockKey);
+  inventoryMoveLocks.add(lockKey);
+  req.lockKey = lockKey;
 
   const originalItemData = item.toObject();
-  const commitItemData = foundry.utils.deepClone(originalItemData);
+  const commitItemData = clearBackpackLocation(foundry.utils.deepClone(originalItemData));
   commitItemData.system ??= {};
   commitItemData.system.quantity ??= {};
   commitItemData.system.quantity.value = quantity;
@@ -740,7 +753,7 @@ async function handleCommitToRecipient(payload) {
     return;
   }
 
-  const itemData = foundry.utils.deepClone(payload.itemData ?? {});
+  const itemData = clearBackpackLocation(foundry.utils.deepClone(payload.itemData ?? {}));
   const quantity = parseTransferQuantity(payload.quantity);
   if (!itemData?.name || !isAllowedItem(itemData) || !quantity) {
     recipientCommitResults.set(payload.requestId, { createdAt: Date.now(), success: false, error: "invalidPayload" });
@@ -756,7 +769,7 @@ async function handleCommitToRecipient(payload) {
   }
 
   try {
-    const existingItem = Array.from(toActor.items.values()).find(other => canStackItems(itemData, other)) ?? null;
+    const existingItem = Array.from(toActor.items.values()).find(other => !isPacked(other) && canStackItems(itemData, other)) ?? null;
     if (existingItem) {
       const currentQuantity = getItemQuantity(existingItem);
       const newQuantity = currentQuantity + quantity;
@@ -813,7 +826,7 @@ async function handleResultToSender(payload) {
   }
 
   pendingTransfers.delete(req.requestId);
-  if (req.lockKey) transfersInProgress.delete(req.lockKey);
+  if (req.lockKey) inventoryMoveLocks.delete(req.lockKey);
 
   const fromActor = game.actors.get(req.fromActorId);
   const toActor = game.actors.get(req.toActorId);
@@ -852,7 +865,7 @@ async function rollbackOutgoingTransfer(requestId, message) {
     console.error(`${MODULE_ID} | item-transfer | sender rollback failed`, rollbackError);
     ui.notifications?.error?.(__t("itemTransfer.rollbackFailed"));
   } finally {
-    if (req.lockKey) transfersInProgress.delete(req.lockKey);
+    if (req.lockKey) inventoryMoveLocks.delete(req.lockKey);
     pendingTransfers.delete(requestId);
   }
 

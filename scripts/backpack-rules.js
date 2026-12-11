@@ -81,3 +81,30 @@ export function excludedEncumbrance(bag) {
   }
   return excluded;
 }
+
+export const inventoryMoveLocks = new Set();
+
+export function inventoryLockKey(actor, item) {
+  return `${actor.uuid ?? actor.id}:${item.id}`;
+}
+
+export function parseMoveQuantity(value, available) {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number >= 1 && number <= available ? number : null;
+}
+
+export function matchesBagSearch(name, type, query) {
+  const text = value => String(value ?? "").normalize("NFC").toLocaleLowerCase();
+  const haystack = text(name) + " " + text(type);
+  return text(query).trim().split(/\s+/).every(word => haystack.includes(word));
+}
+
+export function clearBackpackLocation(data) {
+  const flags = data.flags?.[MODULE_ID];
+  if (!flags) return data;
+  delete flags.backpackId;
+  delete flags.backpackActor;
+  if (!Object.keys(flags).length) delete data.flags[MODULE_ID];
+  if (!Object.keys(data.flags).length) delete data.flags;
+  return data;
+}

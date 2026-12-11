@@ -1192,6 +1192,14 @@
     "saveError": "Could not save configuration"
   },
   "backpack": {
+    "maxQuantity": "Select maximum available quantity",
+    "search": "Search items…",
+    "noMatches": "No matching items",
+    "send": "Send to player",
+    "moveQuantity": "Quantity to move",
+    "moveAvailable": "Available: {quantity}",
+    "invalidQuantity": "Enter a whole quantity between 1 and the available stock.",
+    "moveBusy": "This stack is already being moved or transferred.",
     "slot": "Backpack / Bag",
     "defaultName": "Backpack",
     "emptySlot": "No backpack equipped",

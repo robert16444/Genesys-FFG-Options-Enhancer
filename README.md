@@ -89,17 +89,26 @@ Accessible from **Token Controls → Talent Search**
 #### Backpack / Bag
 
 - New native Item type: **Backpack / Bag**.
+
+  ![alt text](images/image-9.png)
 - A dedicated slot in Equipment on personal actor sheets (character, rival, nemesis or minion).
 - Create a backpack in the Items directory, then drag it onto the character or the empty backpack slot. Backpacks may also be dragged from compendia.
 - Each actor can carry one backpack or bag. Click its slot to open its dedicated item sheet.
 - Store weapons, armour and gear using drag-and-drop or the move buttons. Drag an item back onto Equipment or use the unpack button.
-- Item identity, quantities, attachments and modifiers are preserved. Items are unequipped when packed, and Character Pilot does not offer packed items for drawing or use.
+
+  ![alt text](images/image-11.png)
+- Search the backpack contents by item name or type.
+- Moving a stack with a button lets you choose the quantity in either direction using up/down and MAX; drag-and-drop always moves the whole stack. Identical items merge with an existing stack at the destination, while different items remain separate.
+- Send items directly from a backpack when Item Transfer is enabled, using the existing recipient, quantity and acceptance workflow. Recipients receive items in Equipment.
+- Full-stack item identity, quantities, attachments and modifiers are preserved. Items are unequipped when packed, and Character Pilot does not offer packed items for drawing or use.
+
 - Configure name, image, description, price, rarity, own Encumbrance and Encumbrance Threshold bonus.
 - Newly created backpacks start with ENC 1 and a +4 threshold bonus; existing configured values are preserved.
 - GM-only options independently include or exclude the bag's own weight and its contents from the character's automatic Encumbrance calculation. Both are included by default. Threshold bonuses remain independent. Manual Encumbrance calculation continues to be managed manually.
+
+  ![alt text](images/image-10.png)
 - Removing a backpack returns its contents to Equipment without deleting them.
 - No nested backpacks or non-equipment item types.
-- Uses Foundry's built-in backpack artwork with a native item-bag fallback, not an additional generated image.
 
 The new item type requires this module to remain enabled. Unpack and remove all Backpack / Bag items before disabling or uninstalling the module from a world.
 

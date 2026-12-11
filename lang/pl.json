@@ -1191,6 +1191,14 @@
     "saveError": "Nie udało się zapisać konfiguracji"
   },
   "backpack": {
+    "maxQuantity": "Wybierz maksymalną dostępną ilość",
+    "search": "Szukaj przedmiotów…",
+    "noMatches": "Brak pasujących przedmiotów",
+    "send": "Wyślij do gracza",
+    "moveQuantity": "Ilość do przeniesienia",
+    "moveAvailable": "Dostępna ilość: {quantity}",
+    "invalidQuantity": "Podaj liczbę całkowitą od 1 do dostępnej ilości.",
+    "moveBusy": "Ten stos jest już przenoszony lub przesyłany.",
     "slot": "Plecak / Torba",
     "defaultName": "Plecak",
     "emptySlot": "Brak plecaka",
